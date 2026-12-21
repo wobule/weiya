@@ -45,7 +45,7 @@ body.hosting .grid{grid-template-columns:minmax(0,1fr)}
 .qpanel{grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 26px;box-shadow:0 10px 30px -18px #0b578140}
 .qh h3{margin:0 0 4px;font-size:18px}
 .qh .note{min-height:1.4em}
-#qs{border:0;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:18px}
+#qs{border:0;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
 #qs:disabled{opacity:.45}
 .qt{font-weight:700;font-size:16px;display:flex;gap:10px;align-items:baseline;margin-bottom:8px}
 .qn{flex:none;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#2f6fd0,#0e7c86);color:#fff;font-size:13px;display:inline-grid;place-items:center}
@@ -57,8 +57,13 @@ body.hosting .grid{grid-template-columns:minmax(0,1fr)}
 .qo span{display:inline-block;padding:8px 16px;border:1px solid var(--line);border-radius:99px;background:#fbfcfd;font-size:15px}
 .qo input:checked+span{background:#2f6fd0;border-color:#2f6fd0;color:#fff}
 .qo input:focus-visible+span{outline:2px solid #2f6fd0;outline-offset:2px}
-.go2{display:none}
-@media(max-width:860px){.go2{display:block;width:100%;margin-top:18px;font-size:18px;padding:12px;border:0;border-radius:12px;color:#fff;background:linear-gradient(100deg,#0b5781,#2f6fd0 55%,#0e7c86);font-weight:800}.go2:disabled{background:#e6edf2;color:var(--mute)}.qpanel{padding:18px}}
+.qf{display:flex;justify-content:flex-end;align-items:center;gap:14px;margin-top:20px}
+.qf .note{font-size:14px}
+.go2{min-width:220px;font-size:20px;letter-spacing:.3em;padding:12px 28px;border:0;border-radius:12px;color:#fff;background:linear-gradient(100deg,#0b5781,#2f6fd0 55%,#0e7c86);font-weight:800;cursor:pointer;box-shadow:0 10px 24px -12px #2f6fd0}
+.go2:not(:disabled):hover{filter:brightness(1.08)}
+.go2:disabled{background:#e6edf2;color:var(--mute);box-shadow:none;cursor:default}
+#go{display:none}
+@media(max-width:860px){.qf{flex-direction:column;align-items:stretch}.go2{width:100%}.qpanel{padding:18px}}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
 
 .console{background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 30px -18px #0b578140;border-radius:16px;padding:16px;display:grid;gap:12px}
@@ -288,7 +293,8 @@ async function rpc(fn,body={}){
 const QUESTIONS=[
   {t:'（範例題）今年最難忘的一件事是什麼？',type:'text',ph:'一句話就好'},
   {t:'（範例題）尾牙你最期待哪個環節？',type:'choice',opts:['美食','抽獎','表演','認識其他同事']},
-  {t:'（範例題）用一個詞形容 2026 年的自己',type:'text',ph:'例如：充實'}
+  {t:'（範例題）用一個詞形容 2026 年的自己',type:'text',ph:'例如：充實'},
+  {t:'你想感謝的人？',type:'text',ph:'寫下名字，也可以說說為什麼'}
 ];
 let ans={};
 const answered=()=>QUESTIONS.every((q,k)=>(ans[k]||'').trim());
@@ -352,7 +358,7 @@ function qHTML(){
 <fieldset id="qs">${QUESTIONS.map((q,k)=>`<div class="qq"><div class="qt"><span class="qn">${k+1}</span>${esc(q.t)}</div>${q.type==='choice'
   ?`<div class="qo">${q.opts.map(o=>`<label><input type="radio" name="q${k}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')}</div>`
   :`<input type="text" class="qi" data-k="${k}" maxlength="60" placeholder="${esc(q.ph||'')}">`}</div>`).join('')}</fieldset>
-<button id="go2" type="button" class="go2">抽 籤</button></article>`;
+<div class="qf"><span class="note" id="qFoot"></span><button id="go2" type="button" class="go2">抽 籤</button></div></article>`;
 }
 function bindQ(){
   $('qs').addEventListener('input',e=>{const t=e.target;if(t.dataset.k!=null)ans[t.dataset.k]=t.value;else if(t.name)ans[t.name.slice(1)]=t.value;renderWho();syncQ()});
@@ -365,6 +371,7 @@ function syncQ(){
   const n=QUESTIONS.filter((q,k)=>(ans[k]||'').trim()).length;
   $('qHint').textContent=!ok?'請先在左邊輸入並點選你的名字。':busy?'抽籤中…':answered()?'都回答好了，可以按「抽籤」了！':`已回答 ${n} / ${QUESTIONS.length} 題，全部回答後才能抽籤。`;
   $('go2').disabled=!ok||busy||!answered();
+  $('qFoot').textContent=ok&&!busy&&answered()?'準備好了嗎？':'';
 }
 function fitRows(grid,avail,scope){
   const cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length||4,rows=Math.ceil(G/cols);
@@ -496,7 +503,7 @@ function search(){
   const hits=P.map((p,i)=>i).filter(i=>P[i].zh.includes(v)||P[i].en.toLowerCase().includes(v)).slice(0,6);
   $('sug').innerHTML=hits.length?hits.map(i=>`<button type="button" data-i="${i}"><span><b>${esc(P[i].zh)}</b> ${esc(P[i].en)}</span><span class="tag ${isDrawn(i)?'done':'t'+offIdx(P[i].off)}">${isDrawn(i)?'已抽':esc(P[i].off)}</span></button>`).join(''):'<span class="hint">找不到這個名字，試試看中文全名或英文名</span>';
 }
-function choose(i){sel=+i;$('sug').innerHTML='';$('q').value=P[sel].zh;renderWho();$('go').focus()}
+function choose(i){sel=+i;$('sug').innerHTML='';$('q').value=P[sel].zh;renderWho();setTimeout(()=>{const f=document.querySelector('#qs input');if(f&&!matchMedia('(max-width:860px)').matches)f.focus()},0)}
 
 // ----- host -----
 function applyHost(list){
