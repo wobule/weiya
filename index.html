@@ -282,7 +282,7 @@ function planSVG(mt){
   const tbl=(k)=>{const [x,y,a]=SPOTS[k],on=k===mt;
     const chairs=[-28,-4,20].map(cy=>ch(-49,cy-9,20,18)+ch(29,cy-9,20,18)).join('')+ch(-23,48,19,20)+ch(4,48,19,20);
     return `<g class="pt${on?' on':''}" transform="translate(${x} ${y}) rotate(${a})"><g class="ch">${chairs}</g><rect class="tt" x="-26" y="-42" width="52" height="84" rx="2"/><line class="tl" x1="0" y1="-42" x2="0" y2="42"/></g><g class="pn${on?' on':''}" transform="translate(${x} ${y})"><circle r="${on?17:14}"/><text y="${on?6:5}">${k+1}</text></g>`};
-  const bars=[0,1].map(b=>`<rect class="bar" x="440" y="${95+b*76}" width="40" height="76"/><text class="lb sm" x="460" y="${137+b*76}">吧台</text>`+[0,1,2].map(c=>ch(483,103+b*76+c*22,16,18)).join('')).join('');
+  const bars=[0,1].map(b=>`<rect class="bar" x="440" y="${95+b*76}" width="40" height="76"/>`+[0,1,2].map(c=>ch(483,103+b*76+c*22,16,18)).join('')).join('');
   return `<svg viewBox="0 0 530 820" class="plansvg" role="img" aria-label="場地座位圖，你在第 ${mt+1} 桌">
 <path class="floor" d="M25 42 H430 V62 H502 V788 H25 V622 H66 V545 H25 V412 H66 V366 H25 V265 H66 V188 H25 Z"/><path class="wall" d="M190 42 H25 V188 H66 V265 H25 V366 H66 V412 H25 V545 H66 V622 H25 V788 H306 M402 788 H502 V62 H430 V42 H332"/>
 <rect class="blk" x="502" y="370" width="10" height="72"/>
