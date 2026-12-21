@@ -276,7 +276,7 @@ function seatHTML(i,k,fresh,showWait){
   const w=showWait&&!isDrawn(i);
   return `<div class="seat t${offIdx(P[i].off)}${me&&i===me.pid&&!host?' me':''}${w?' wait':''}${fresh?' new':''}" style="animation-delay:${fresh?k*60:0}ms"><span>${esc(P[i].zh)}</span><small>${w?'尚未抽':esc(P[i].en)}</small></div>`;
 }
-const SPOTS=[[132,322,30],[140,462,30],[266,255,0],[270,380,0],[270,556,0],[392,318,-30],[402,470,-30]];
+const SPOTS=[[132,322,30],[140,462,30],[270,255,0],[270,406,0],[270,557,0],[392,318,-30],[402,470,-30]];
 function planSVG(mt){
   const ch=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/>`;
   const tbl=(k)=>{const [x,y,a]=SPOTS[k],on=k===mt;
