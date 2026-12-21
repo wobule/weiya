@@ -121,7 +121,9 @@ body.done #console{display:none}
 .solo .hero{position:relative;background:linear-gradient(170deg,#fff 0%,var(--cs) 70%);padding:30px 32px;display:flex;flex-direction:column;justify-content:center;gap:6px;border-right:1px solid var(--line);overflow:hidden}
 .solo .hero>*{position:relative}
 .solo .peaks{position:absolute;left:0;right:0;bottom:0;width:100%;height:26%;opacity:.9}
-.solo .hk{font-size:15px;font-weight:700;color:var(--ink)}
+.solo .hk{color:var(--ink);display:flex;flex-direction:column;gap:4px}
+.solo .hk b{font-size:clamp(30px,3vw,40px);font-weight:900;line-height:1.1;letter-spacing:.02em}
+.solo .hk span{font-size:16px;color:var(--mute)}
 .solo .hl{font-size:14px;color:var(--mute);margin-top:14px}
 .solo .hn{display:flex;align-items:baseline;gap:14px;color:var(--c);line-height:1}
 .solo .hn .num{font-size:clamp(84px,11vw,140px);letter-spacing:-.03em}
@@ -305,8 +307,8 @@ function soloHTML(t,fresh){
   const seat=(i,k)=>`<div class="seat t${offIdx(P[i].off)}${i===me.pid?' me':''}${fresh?' new':''}" style="animation-delay:${fresh?k*80:0}ms"><span>${esc(P[i].zh)}${i===me.pid?'<em>你</em>':''}</span><small>${esc(P[i].en)}・${esc(P[i].off)}</small></div>`;
   const seats=[me.pid,...mates].map(seat).join('')+'<div class="seat wait"><span>？</span><small>尚未抽</small></div>'.repeat(Math.max(0,cap-n));
   const dots=Array.from({length:cap},(_,k)=>`<i class="${k<n?'on':''}"></i>`).join('');
-  const msg=justDrew?'抽籤完成！':'您似乎已經抽過了。如果抽到的不是您本人，請聯絡福委。';
-  return `<div class="hero">${PEAKS}<div class="hk">${esc(m.zh)} ${esc(m.en)}・${esc(m.off)}</div><div class="hl">尾牙當天，你坐在</div><div class="hn"><span class="num">${t+1}</span><b>${esc(tname(t))}</b></div><p class="hm">${msg}</p></div>
+  const msg=justDrew?'抽籤完成！':'您似乎已經抽過了。如果抽到的不是您本人，請洽福委協助。';
+  return `<div class="hero">${PEAKS}<div class="hk"><b>${esc(m.zh)}</b><span>${esc(m.en)}・${esc(m.off)}</span></div><div class="hl">尾牙當天，你坐在</div><div class="hn"><span class="num">${t+1}</span><b>${esc(tname(t))}</b></div><p class="hm">${msg}</p></div>
 <div class="side"><div class="sh"><h3>同桌夥伴</h3><div class="hc"><div class="dots">${dots}</div><span>已抽 ${n} / ${cap} 人</span></div></div><div class="seats">${seats}</div><p class="note">同桌的人抽完後，名字會即時出現在這裡。其他桌在尾牙當天才會揭曉。</p></div>
 <div class="plan"><div class="sh"><h3>座位位置</h3></div>${planSVG(t)}</div>`;
 }
@@ -351,7 +353,7 @@ function renderConsole(){
   if(done){$('q').value=P[me.pid].zh;$('sug').innerHTML='';$('go').disabled=true;$('go').textContent='抽籤完成';$('who').innerHTML=`<div class="zh">${esc(P[me.pid].zh)}</div><div class="en">${esc(P[me.pid].en)} <span class="tag t${offIdx(P[me.pid].off)}">${esc(P[me.pid].off)}</span></div>`}
   else $('go').textContent='抽 籤';
   $('cTitle').textContent=done?'你的桌次':'抽出你的桌次';
-  $('rule').textContent=done?(justDrew?'抽籤完成！同桌的人抽完後，名字會即時出現。':'您似乎已經抽過了。如果抽到的不是您本人，請聯絡福委。'):'每人只能抽一次，請抽自己的名字。';
+  $('rule').textContent=done?(justDrew?'抽籤完成！同桌的人抽完後，名字會即時出現。':'您似乎已經抽過了。如果抽到的不是您本人，請洽福委協助。'):'每人只能抽一次，請抽自己的名字。';
   if(done&&!busy)reel(me.t,me.pid);
   if(!done)renderWho();
 }
@@ -360,7 +362,7 @@ function renderWho(){
   const p=P[sel];
   $('who').innerHTML=`<div class="zh">${esc(p.zh)}</div><div class="en">${esc(p.en)} <span class="tag t${offIdx(p.off)}">${esc(p.off)}</span></div>`;
   $('go').disabled=busy||isDrawn(sel);
-  if(isDrawn(sel))$('who').insertAdjacentHTML('beforeend','<div class="hint" style="margin-top:6px">這個名字已經抽過了。如果不是您本人，請聯絡福委。</div>');
+  if(isDrawn(sel))$('who').insertAdjacentHTML('beforeend','<div class="hint" style="margin-top:6px">這個名字已經抽過了。如果不是您本人，請洽福委協助。</div>');
 }
 function reel(t,i){
   const r=$('reel');
@@ -392,7 +394,7 @@ async function draw(){
   while(!res||performance.now()-t0<1600){cur=(cur+1)%G;hot(cur);reel(cur);beep(440+cur*30,.05);await sleep(80);k++}
   if(res.e||!res.r.ok){
     busy=false;$('q').disabled=false;hot(null);$('reel').classList.remove('spin');reel(null);
-    if(res.r&&res.r.reason==='taken'){drawn.add(sel);toast('這個名字已經被抽過了。如果不是您本人，請聯絡福委。')}
+    if(res.r&&res.r.reason==='taken'){drawn.add(sel);toast('這個名字已經被抽過了。如果不是您本人，請洽福委協助。')}
     else toast('連線失敗，請再按一次「抽籤」');
     renderWho();refresh();return;
   }
