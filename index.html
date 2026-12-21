@@ -41,6 +41,24 @@ h1{font-size:22px;line-height:1.2;margin:0;font-weight:900;color:var(--navy);let
 
 main{padding-block:10px 6px}
 .grid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:start}
+body.hosting .grid{grid-template-columns:minmax(0,1fr)}
+.qpanel{grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 26px;box-shadow:0 10px 30px -18px #0b578140}
+.qh h3{margin:0 0 4px;font-size:18px}
+.qh .note{min-height:1.4em}
+#qs{border:0;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:18px}
+#qs:disabled{opacity:.45}
+.qt{font-weight:700;font-size:16px;display:flex;gap:10px;align-items:baseline;margin-bottom:8px}
+.qn{flex:none;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#2f6fd0,#0e7c86);color:#fff;font-size:13px;display:inline-grid;place-items:center}
+.qi{width:100%;font:inherit;font-size:16px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:#fbfcfd}
+.qi:focus{outline:2px solid #2f6fd0;outline-offset:-1px;background:#fff}
+.qo{display:flex;flex-wrap:wrap;gap:8px}
+.qo label{cursor:pointer}
+.qo input{position:absolute;opacity:0;pointer-events:none}
+.qo span{display:inline-block;padding:8px 16px;border:1px solid var(--line);border-radius:99px;background:#fbfcfd;font-size:15px}
+.qo input:checked+span{background:#2f6fd0;border-color:#2f6fd0;color:#fff}
+.qo input:focus-visible+span{outline:2px solid #2f6fd0;outline-offset:2px}
+.go2{display:none}
+@media(max-width:860px){.go2{display:block;width:100%;margin-top:18px;font-size:18px;padding:12px;border:0;border-radius:12px;color:#fff;background:linear-gradient(100deg,#0b5781,#2f6fd0 55%,#0e7c86);font-weight:800}.go2:disabled{background:#e6edf2;color:var(--mute)}.qpanel{padding:18px}}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
 
 .console{background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 30px -18px #0b578140;border-radius:16px;padding:16px;display:grid;gap:12px}
@@ -218,6 +236,7 @@ dialog input{width:100%;min-height:48px;border:1.5px solid var(--line);border-ra
       <button id="hAll" type="button">全部揭曉</button>
       <button id="hHide" type="button">重新蓋上</button>
       <button id="hCopy" type="button">複製分桌結果</button>
+      <button id="hAns" type="button">複製問卷回答</button>
       <button id="hExit" type="button">離開主持人模式</button>
     </div>
   </section>
@@ -265,6 +284,14 @@ async function rpc(fn,body={}){
   return r.json();
 }
 
+// ===== 抽籤前的問題（之後換成正式題目） =====
+const QUESTIONS=[
+  {t:'（範例題）今年最難忘的一件事是什麼？',type:'text',ph:'一句話就好'},
+  {t:'（範例題）尾牙你最期待哪個環節？',type:'choice',opts:['美食','抽獎','表演','認識其他同事']},
+  {t:'（範例題）用一個詞形容 2026 年的自己',type:'text',ph:'例如：充實'}
+];
+let ans={};
+const answered=()=>QUESTIONS.every((q,k)=>(ans[k]||'').trim());
 let justDrew=false,sel=null,busy=false,sound=true,shown=new Set(),online=true;
 let pin=ss.get('fg-pin'),host=!!pin;
 let me=null;                 // {pid,t,mates:[{pid,drawn}]}
@@ -320,6 +347,25 @@ function tableHTML(t,reveal,fresh,showWait){
   const bal=reveal&&host?`<div class="bal">${OFFS.map(o=>`${esc(o)} ${ids.filter(i=>P[i].off===o).length}`).join('　')}${Object.keys(dc).length?'・'+Object.entries(dc).map(([d,n])=>`${esc(d)}${n}`).join(' '):''}</div>`:'';
   return `<h3><span class="num">${t+1}</span>${esc(tname(t))}</h3>${bal}${body}`;
 }
+function qHTML(){
+  return `<article class="qpanel"><div class="qh"><h3>抽籤前，先回答幾個小問題</h3><p class="note" id="qHint"></p></div>
+<fieldset id="qs">${QUESTIONS.map((q,k)=>`<div class="qq"><div class="qt"><span class="qn">${k+1}</span>${esc(q.t)}</div>${q.type==='choice'
+  ?`<div class="qo">${q.opts.map(o=>`<label><input type="radio" name="q${k}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')}</div>`
+  :`<input type="text" class="qi" data-k="${k}" maxlength="60" placeholder="${esc(q.ph||'')}">`}</div>`).join('')}</fieldset>
+<button id="go2" type="button" class="go2">抽 籤</button></article>`;
+}
+function bindQ(){
+  $('qs').addEventListener('input',e=>{const t=e.target;if(t.dataset.k!=null)ans[t.dataset.k]=t.value;else if(t.name)ans[t.name.slice(1)]=t.value;renderWho();syncQ()});
+  $('go2').onclick=draw;
+}
+function syncQ(){
+  const f=$('qs');if(!f)return;
+  const ok=sel!=null&&!isDrawn(sel);
+  f.disabled=!ok||busy;
+  const n=QUESTIONS.filter((q,k)=>(ans[k]||'').trim()).length;
+  $('qHint').textContent=!ok?'請先在左邊輸入並點選你的名字。':busy?'抽籤中…':answered()?'都回答好了，可以按「抽籤」了！':`已回答 ${n} / ${QUESTIONS.length} 題，全部回答後才能抽籤。`;
+  $('go2').disabled=!ok||busy||!answered();
+}
 function renderTables(){
   const box=$('tables');
   if(!host&&me){
@@ -327,6 +373,10 @@ function renderTables(){
     if(!el||!el.classList.contains('solo')){box.innerHTML=`<article class="tb mine solo" id="tb${t}" style="${cv_(t)}"></article>`;box.dataset.sig='';el=$('tb'+t);el.dataset.sig=''}
     if(el.dataset.sig!==inner){el.innerHTML=inner;el.dataset.sig=inner}
     return;
+  }
+  if(!host){
+    if(box.dataset.sig!=='Q'){box.innerHTML=qHTML();box.dataset.sig='Q';bindQ()}
+    syncQ();return;
   }
   const html=DATA.caps.map((c,t)=>{
     const own=!host&&me&&me.t===t;
@@ -343,7 +393,7 @@ function renderLive(){
   $('liveRecent').textContent=!online?'連線中斷，正在重新連線…':recent.length?'剛剛抽完：'+recent.join('、'):'還沒有人抽籤';
 }
 function renderConsole(){
-  document.body.classList.toggle('done',!host&&!!me&&!busy);
+  document.body.classList.toggle('done',!host&&!!me&&!busy);document.body.classList.toggle('hosting',host);
   $('console').hidden=host;$('hostBar').hidden=!host;
   $('sub').textContent=host?'主持人模式：在大螢幕上一桌一桌揭曉。':(me?'尾牙當天就坐這一桌，先認識一下同桌的夥伴吧。':'輸入你的名字，抽出尾牙當天的分組桌次。');
   $('hostBtn').hidden=host;
@@ -358,10 +408,10 @@ function renderConsole(){
   if(!done)renderWho();
 }
 function renderWho(){
-  if(sel==null){$('who').innerHTML='<span class="hint">輸入名字後，從清單點選自己</span>';$('go').disabled=true;return}
+  if(sel==null){$('who').innerHTML='<span class="hint">輸入名字後，從清單點選自己</span>';$('go').disabled=true;syncQ();return}
   const p=P[sel];
   $('who').innerHTML=`<div class="zh">${esc(p.zh)}</div><div class="en">${esc(p.en)} <span class="tag t${offIdx(p.off)}">${esc(p.off)}</span></div>`;
-  $('go').disabled=busy||isDrawn(sel);
+  $('go').disabled=busy||isDrawn(sel)||!answered();syncQ();
   if(isDrawn(sel))$('who').insertAdjacentHTML('beforeend','<div class="hint" style="margin-top:6px">這個名字已經抽過了。如果不是您抽的，請洽福委協助。</div>');
 }
 function reel(t,i){
@@ -382,9 +432,9 @@ function setMe(m){
 }
 
 async function draw(){
-  if(sel==null||busy||me||isDrawn(sel))return;
+  if(sel==null||busy||me||isDrawn(sel)||!answered())return;
   busy=true;renderWho();$('q').disabled=true;
-  const req=rpc('draw',{p:sel}).then(r=>({r}),e=>({e}));
+  const a={};QUESTIONS.forEach((q,k)=>a[q.t]=(ans[k]||'').trim());const req=rpc('draw',{p:sel,a}).then(r=>({r}),e=>({e}));
   let cur=rnd(G),k=0,res=null;
   req.then(x=>res=x);
   const t0=performance.now();
@@ -534,6 +584,12 @@ $('uGo').onclick=undo;
 $('uSel').onchange=()=>{$('uGo').dataset.armed='';$('uGo').textContent='撤銷這個人的抽籤'};
 const copy=async()=>{try{await navigator.clipboard.writeText(resultText());toast('已複製')}catch(e){toast('這個視窗不允許複製')}};
 $('fCopy').onclick=copy;$('hCopy').onclick=copy;
+$('hAns').onclick=async()=>{
+  const rows=(hostP||[]).filter(x=>x.drawn&&x.ans);const keys=[...new Set(rows.flatMap(x=>Object.keys(x.ans)))];
+  const cell=v=>String(v??'').replace(/[\t\n]/g,' ');
+  const txt=[['中文名','英文名','辦公室','桌次',...keys].join('\t'),...rows.map(x=>[P[x.pid].zh,P[x.pid].en,P[x.pid].off,`${x.t+1} 號桌`,...keys.map(k=>x.ans[k])].map(cell).join('\t'))].join('\n');
+  try{await navigator.clipboard.writeText(txt);toast(`已複製 ${rows.length} 筆回答，可直接貼到 Excel`)}catch(e){toast('這個視窗不允許複製')}
+};
 $('hAll').onclick=async()=>{for(let t=0;t<G;t++)if(!shown.has(t)){await reveal(t);await sleep(reduce?0:450)}};
 $('hHide').onclick=()=>{shown=new Set();ss.del('fg-shown');$('tables').dataset.sig='';renderTables()};
 $('hExit').onclick=()=>{host=false;pin=null;hostP=null;T={};ss.del('fg-pin');me=null;render();refresh()};
