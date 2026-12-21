@@ -1,0 +1,13 @@
+name: keep supabase awake
+on:
+  schedule:
+    - cron: "0 1 */3 * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: >
+          curl -sf -X POST https://jkbrlywfrpjenyyeggbs.supabase.co/rest/v1/rpc/status
+          -H "apikey: sb_publishable_8XYIHS2EC-lTQQo-Ay91OQ_5psIZjVu"
+          -H "Content-Type: application/json" -d "{}"
