@@ -82,15 +82,20 @@ label{font-size:13px;color:var(--mute)}
 @media(max-width:1100px){#tables{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tb{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;transition:border-color .2s,background-color .2s,box-shadow .2s}
 .tb.hot{border-color:var(--navy2);background:var(--sky)}
-.tb.mine{border-color:var(--acc);box-shadow:0 0 0 3px #c8102e1f}
+.tb.mine{border-color:var(--navy2);box-shadow:0 0 0 3px #0b57811f}
+.tb.solo{grid-column:1/-1;max-width:760px;padding:16px 18px;animation:fadein .5s ease both}
+.tb.solo h3{font-size:20px}.tb.solo h3 .num{font-size:32px}
+.tb.solo .seats{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
+@media(max-width:520px){.tb.solo .seats{grid-template-columns:minmax(0,1fr)}}
+@keyframes fadein{0%{opacity:0;transform:translateY(4px)}}
 .tb.win{animation:win 1s ease 2}
-@keyframes win{50%{box-shadow:0 0 0 7px #c8102e2e}}
+@keyframes win{50%{box-shadow:0 0 0 8px #0b578133}}
 .tb h3{margin:0 0 6px;display:flex;align-items:baseline;gap:8px;font-size:16px;font-weight:700;height:28px}
 .tb h3 .num{font-size:24px;color:var(--navy2);line-height:1}
 .seats{display:grid;gap:var(--gap)}
 .seat{border-radius:7px;padding:0 9px;font-size:14px;display:flex;justify-content:space-between;gap:6px;height:var(--row);align-items:center}
 .seat small{font-size:13px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.seat.me{outline:2px solid var(--acc);outline-offset:-1px}
+.seat.me{outline:2px solid var(--navy2);outline-offset:-1px;font-weight:700}
 .seat.new{animation:pop .45s ease both}
 @keyframes pop{0%{opacity:0}}
 .seat.wait{opacity:.55;background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
@@ -222,6 +227,7 @@ function tableHTML(t,reveal,fresh,showWait){
   return `<h3><span class="num">${t+1}</span>${esc(tname(t))}</h3>${bal}${body}`;
 }
 function renderTables(){
+  if(!host&&me){const t=me.t;$('tables').innerHTML=`<article class="tb mine solo" id="tb${t}">${tableHTML(t,true,false,true)}</article>`;return}
   $('tables').innerHTML=DATA.caps.map((c,t)=>{
     const own=!host&&me&&me.t===t;
     const rev=host?shown.has(t):own;
