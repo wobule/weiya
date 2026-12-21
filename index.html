@@ -98,6 +98,14 @@ label{font-size:13px;color:var(--mute)}
 .reel.spin .n{animation:roll .09s ease-out}
 @keyframes roll{0%{transform:translateY(-35%);opacity:.25}}
 .reel.land{animation:land .9s ease}
+#reel,#rule{display:none}
+.drawfx{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:6px;color:#fff;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--rc,#2f6fd0) 75%,#fff),var(--rc,#2f6fd0) 70%);transition:background .25s,opacity .45s;opacity:0;pointer-events:none;text-align:center}
+.drawfx.on{opacity:1;pointer-events:auto}
+.drawfx .sk{font-size:clamp(20px,3vw,30px);font-weight:700;opacity:.9}
+.drawfx .sn{font-size:clamp(140px,26vw,300px);font-weight:900;line-height:1}
+.drawfx .sm{font-size:clamp(26px,4vw,44px);font-weight:800;letter-spacing:.1em}
+.drawfx .ss{margin-top:14px;font-size:16px;opacity:.85;min-height:1.4em}
+.drawfx.land .sn{animation:land .9s ease}
 @keyframes land{0%{transform:scale(.96)}35%{transform:scale(1.04);box-shadow:0 0 0 10px #0b578126}100%{transform:none}}
 
 .bar{display:flex;align-items:center;gap:14px;margin-bottom:12px;flex-wrap:wrap}
@@ -367,9 +375,10 @@ function bindQ(){
 function syncQ(){
   const f=$('qs');if(!f)return;
   const ok=sel!=null&&!isDrawn(sel);
-  f.disabled=!ok||busy;
-  const n=QUESTIONS.filter((q,k)=>(ans[k]||'').trim()).length;
-  $('qHint').textContent=!ok?'請先在左邊輸入並點選你的名字。':busy?'抽籤中…':answered()?'都回答好了，可以按「抽籤」了！':`已回答 ${n} / ${QUESTIONS.length} 題，全部回答後才能抽籤。`;
+  f.disabled=busy;
+  const n=QUESTIONS.filter((q,k)=>(ans[k]||'').trim()).length,all=answered();
+  const need=[];if(!ok)need.push('在左邊點選你的名字');if(!all)need.push(`回答完所有問題（已答 ${n} / ${QUESTIONS.length}）`);
+  $('qHint').textContent=busy?'抽籤中…':need.length?`請${need.join('，並')}，就能抽籤。`:'都準備好了，可以按「抽籤」了！';
   $('go2').disabled=!ok||busy||!answered();
   $('qFoot').textContent=ok&&!busy&&answered()?'準備好了嗎？':'';
 }
@@ -437,7 +446,8 @@ function renderWho(){
   if(isDrawn(sel))$('who').insertAdjacentHTML('beforeend','<div class="hint" style="margin-top:6px">這個名字已經抽過了。如果不是您抽的，請洽福委協助。</div>');
 }
 function reel(t,i){
-  const r=$('reel');
+  const r=$('reel'),st=$('stage');
+  if(busy&&t!=null){st.style.setProperty('--rc',COL[t%COL.length][0]);$('stN').textContent=t+1}
   if(t==null){r.innerHTML='<div class="k">TABLE</div><div class="n num">?</div><div class="nm">等待抽籤</div><div class="mates"></div>';return}
   r.style.setProperty('--rc',COL[t%COL.length][0]);r.style.setProperty('--rcs',COL[t%COL.length][1]);
   if(i==null){r.innerHTML=`<div class="k">TABLE</div><div class="n num">${t+1}</div><div class="nm">${esc(tname(t))}</div><div class="mates"></div>`;return}
@@ -446,7 +456,7 @@ function reel(t,i){
   r.innerHTML=`<div class="k">${esc(P[i].zh)} 的桌次</div><div class="n num">${t+1}</div><div class="nm">${esc(tname(t))}</div><div class="mates">${esc(txt)}</div>`;
 }
 function hot(t){document.querySelectorAll('.tb.hot').forEach(e=>e.classList.remove('hot'));if(t!=null)$('tb'+t)?.classList.add('hot')}
-function render(){renderConsole();renderTables();renderLive();fitHost();$('foot').textContent=`共 ${P.length} 位同事・${G} 桌`}
+function render(){renderConsole();renderTables();renderLive();fitHost()}
 
 function setMe(m){
   me=m||null;T={};
@@ -461,11 +471,11 @@ async function draw(){
   req.then(x=>res=x);
   const t0=performance.now();
   // spin until the answer arrives (at least ~1.6s)
-  if(narrow())$('reel').scrollIntoView({block:'center',behavior:'smooth'});
+  $('stK').textContent=P[sel].zh+' 的桌次';$('stS').textContent='抽籤中…';$('stage').classList.remove('land');$('stage').classList.add('on');
   $('reel').classList.add('spin');
   while(!res||performance.now()-t0<1600){cur=(cur+1)%G;hot(cur);reel(cur);beep(440+cur*30,.05);await sleep(80);k++}
   if(res.e||!res.r.ok){
-    busy=false;$('q').disabled=false;hot(null);$('reel').classList.remove('spin');reel(null);
+    busy=false;$('q').disabled=false;hot(null);$('reel').classList.remove('spin');$('stage').classList.remove('on');reel(null);
     if(res.r&&res.r.reason==='taken'){drawn.add(sel);toast('這個名字已經被抽過了。如果不是您抽的，請洽福委協助。')}
     else toast('連線失敗，請再按一次「抽籤」');
     renderWho();refresh();return;
@@ -473,8 +483,8 @@ async function draw(){
   const t=res.r.me.t;
   store.set(TOK,res.r.token);
   {const steps=G*2+((t-cur+G)%G);for(let j=1;j<=steps;j++){const c=(cur+j)%G;hot(c);reel(c);beep(440+c*30,.05);await sleep(55+Math.pow(j/steps,3)*420)}}
-  const R=$('reel');R.classList.remove('spin');R.classList.add('land');setTimeout(()=>R.classList.remove('land'),1200);try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}
-  await sleep(500);
+  const R=$('reel');R.classList.remove('spin');R.classList.add('land');$('stage').classList.add('land');$('stS').textContent='就是這一桌！';setTimeout(()=>R.classList.remove('land'),1200);try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}
+  await sleep(1300);$('stage').classList.remove('on');
   drawn.add(sel);if(!order.includes(sel))order=[...order,sel];justDrew=true;setMe(res.r.me);busy=false;
   render();hot(null);
   const el=$('tb'+t);el.innerHTML=soloHTML(t,true);el.dataset.sig=soloHTML(t,false);el.classList.add('win');
@@ -501,9 +511,10 @@ function search(){
   const v=$('q').value.trim().toLowerCase();
   if(!v){$('sug').innerHTML='';return}
   const hits=P.map((p,i)=>i).filter(i=>P[i].zh.includes(v)||P[i].en.toLowerCase().includes(v)).slice(0,6);
-  $('sug').innerHTML=hits.length?hits.map(i=>`<button type="button" data-i="${i}"><span><b>${esc(P[i].zh)}</b> ${esc(P[i].en)}</span><span class="tag ${isDrawn(i)?'done':'t'+offIdx(P[i].off)}">${isDrawn(i)?'已抽':esc(P[i].off)}</span></button>`).join(''):'<span class="hint">找不到這個名字，試試看中文全名或英文名</span>';
+  const h=hits.length?hits.map(i=>`<button type="button" data-i="${i}"><span><b>${esc(P[i].zh)}</b> ${esc(P[i].en)}</span><span class="tag ${isDrawn(i)?'done':'t'+offIdx(P[i].off)}">${isDrawn(i)?'已抽':esc(P[i].off)}</span></button>`).join(''):'<span class="hint">找不到這個名字，試試看中文全名或英文名</span>';
+  if($('sug').innerHTML!==h)$('sug').innerHTML=h;
 }
-function choose(i){sel=+i;$('sug').innerHTML='';$('q').value=P[sel].zh;renderWho();setTimeout(()=>{const f=document.querySelector('#qs input');if(f&&!matchMedia('(max-width:860px)').matches)f.focus()},0)}
+function choose(i){sel=+i;$('sug').innerHTML='';$('q').value=P[sel].zh;renderWho();setTimeout(()=>{const f=[...document.querySelectorAll('#qs input[type=text]')].find(x=>!x.value.trim());if(f&&!matchMedia('(max-width:860px)').matches)f.focus()},0)}
 
 // ----- host -----
 function applyHost(list){
@@ -630,5 +641,6 @@ setInterval(()=>{if(!document.hidden)refresh()},4000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 }
 </script>
+<div id="stage" class="drawfx" aria-live="polite"><div class="sk" id="stK"></div><div class="sn num" id="stN">?</div><div class="sm">號桌</div><div class="ss" id="stS">抽籤中…</div></div>
 </body>
 </html>
