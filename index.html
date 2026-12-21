@@ -215,7 +215,8 @@ function seatHTML(i,k,fresh,showWait){
 }
 function tableHTML(t,reveal,fresh,showWait){
   const ids=mem(t),cap=DATA.caps[t];
-  const body=reveal&&ids.length?`<div class="seats">${ids.map((i,k)=>seatHTML(i,k,fresh,showWait)).join('')}</div>`:`<div class="veil" style="--n:${cap}">${cap} 個座位・揭曉前保密</div>`;
+  const empty=showWait&&!host?Math.max(0,cap-ids.length):0;
+  const body=reveal&&ids.length?`<div class="seats">${ids.map((i,k)=>seatHTML(i,k,fresh,showWait)).join('')}${'<div class="seat wait"><span>？</span><small>尚未抽</small></div>'.repeat(empty)}</div>`:`<div class="veil" style="--n:${cap}">${cap} 個座位・揭曉前保密</div>`;
   const bal=reveal&&host?`<div class="bal">${OFFS.map(o=>`${esc(o)} ${ids.filter(i=>P[i].off===o).length}`).join('　')}</div>`:'';
   return `<h3><span class="num">${t+1}</span>${esc(tname(t))}</h3>${bal}${body}`;
 }
@@ -243,7 +244,7 @@ function renderConsole(){
   if(done){$('q').value=P[me.pid].zh;$('sug').innerHTML='';$('go').disabled=true;$('go').textContent='抽籤完成';$('who').innerHTML=`<div class="zh">${esc(P[me.pid].zh)}</div><div class="en">${esc(P[me.pid].en)} <span class="tag t${offIdx(P[me.pid].off)}">${esc(P[me.pid].off)}</span></div>`}
   else $('go').textContent='抽 籤';
   $('cTitle').textContent=done?'你的座位':'抽出你的座位';
-  $('rule').textContent=done?(justDrew?'抽籤完成！同桌的人抽完後，名字會即時亮起來。':'您似乎已經抽過了。如果抽到的不是您本人，請找主持人。'):'每人只能抽一次，請抽自己的名字。';
+  $('rule').textContent=done?(justDrew?'抽籤完成！同桌的人抽完後，名字會即時出現。':'您似乎已經抽過了。如果抽到的不是您本人，請找主持人。'):'每人只能抽一次，請抽自己的名字。';
   if(done&&!busy)reel(me.t,me.pid);
   if(!done)renderWho();
 }
@@ -258,15 +259,16 @@ function reel(t,i){
   const r=$('reel');
   if(t==null){r.innerHTML='<div class="k">TABLE</div><div class="n num">?</div><div class="nm">等待抽籤</div><div class="mates"></div>';return}
   if(i==null){r.innerHTML=`<div class="k">TABLE</div><div class="n num">${t+1}</div><div class="nm">${esc(tname(t))}</div><div class="mates"></div>`;return}
-  const m=mem(t).filter(j=>j!==i).map(j=>P[j].zh);
-  r.innerHTML=`<div class="k">${esc(P[i].zh)} 的座位</div><div class="n num">${t+1}</div><div class="nm">${esc(tname(t))}</div><div class="mates">同桌：${esc(m.join('、'))}</div>`;
+  const m=mem(t).filter(j=>j!==i).map(j=>P[j].zh),left=DATA.caps[t]-1-m.length;
+  const txt=m.length?`同桌：${m.join('、')}`+(left?`，還有 ${left} 位尚未抽`:''):`同桌的 ${left} 位都還沒抽`;
+  r.innerHTML=`<div class="k">${esc(P[i].zh)} 的座位</div><div class="n num">${t+1}</div><div class="nm">${esc(tname(t))}</div><div class="mates">${esc(txt)}</div>`;
 }
 function hot(t){document.querySelectorAll('.tb.hot').forEach(e=>e.classList.remove('hot'));if(t!=null)$('tb'+t)?.classList.add('hot')}
 function render(){renderConsole();renderTables();renderLive();$('foot').textContent=`共 ${P.length} 位同事・${G} 桌`}
 
 function setMe(m){
-  me=m||null;
-  if(me){(me.mates||[]).forEach(x=>{T[x.pid]=me.t;if(x.drawn)drawn.add(x.pid)})}
+  me=m||null;T={};
+  if(me){T[me.pid]=me.t;(me.mates||[]).forEach(x=>{T[x.pid]=me.t;drawn.add(x.pid)})}
 }
 
 async function draw(){
