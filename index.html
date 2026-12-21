@@ -85,7 +85,8 @@ label{font-size:13px;color:var(--mute)}
 .track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0e7c86,#2f6fd0,#a24bb0,#d0583a);border-radius:99px;transition:width .6s}
 #liveRecent{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stage{font-size:13px;color:var(--mute);background:var(--panel);border:1px dashed var(--sky2);border-radius:12px;padding:8px 14px;white-space:nowrap}
-@media(max-width:700px){.track{display:none}.stage{display:none}}
+@media(max-width:700px){.track{display:none}}
+#hostBtn{background:transparent!important;border:0!important;box-shadow:none!important;width:72px;height:28px;padding:0;cursor:default;opacity:0}
 
 #tables{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 @media(max-width:1100px){#tables{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -207,7 +208,7 @@ dialog input{width:100%;min-height:48px;border:1.5px solid var(--line);border-ra
   </section>
 
   <section aria-label="座位">
-    <div class="bar"><div class="live" aria-live="polite"><span class="lbl">抽籤進度</span><b class="num" id="liveN">0 / 56</b><div class="track"><i id="liveBar"></i></div><span class="note" id="liveRecent">連線中…</span></div><div class="stage">舞台・120 吋投影幕 ↑</div></div>
+    <div class="bar"><div class="live" aria-live="polite"><span class="lbl">抽籤進度</span><b class="num" id="liveN">0 / 56</b><div class="track"><i id="liveBar"></i></div><span class="note" id="liveRecent">連線中…</span></div></div>
     <div id="tables"></div>
     <div class="host" id="hostBar" hidden>
       <button id="hFull" type="button">預覽完整名單</button>
@@ -223,7 +224,7 @@ dialog input{width:100%;min-height:48px;border:1.5px solid var(--line);border-ra
 
 <footer class="band"><div class="wrap">
   <span id="foot"></span>
-  <button id="hostBtn" type="button">主持人</button>
+  <button id="hostBtn" type="button" aria-label="管理"></button>
 </div></footer>
 
 <dialog id="full"><div class="fullHead"><div><p style="margin:0;font-weight:700;font-size:18px">完整分桌名單</p><p class="note" style="margin:4px 0 0">虛線框是還沒抽的人。預覽用：若電腦正在投影，大家也會看到。關閉後，桌子仍維持原本的揭曉狀態。</p></div><div class="fullBtns"><button id="fCopy" type="button">複製</button><button id="fPrint" type="button">列印</button><button id="fClose" type="button" class="pri">關閉</button></div></div><div id="fullGrid"></div><div class="undo"><span class="note">有人抽錯名字？</span><select id="uSel" aria-label="選擇要撤銷的人"></select><button id="uGo" type="button">撤銷這個人的抽籤</button></div></dialog>
