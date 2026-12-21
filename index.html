@@ -94,7 +94,29 @@ label{font-size:13px;color:var(--mute)}
 .tb.mine{border-color:var(--c,var(--navy2));box-shadow:0 0 0 3px color-mix(in srgb,var(--c,#0b5781) 14%,transparent)}
 body.done .grid{grid-template-columns:minmax(0,1fr)}
 body.done #console{display:none}
-.tb.solo{grid-column:1/-1;padding:0;overflow:hidden;display:grid;grid-template-columns:minmax(300px,36%) minmax(0,1fr);height:calc(100dvh - 210px);min-height:440px;max-height:640px;animation:fadein .5s ease both}
+.solo .plan{display:flex;flex-direction:column;padding:22px 24px 14px 6px;min-height:0}
+.plansvg{flex:1;min-height:0;height:100%;width:auto;max-width:100%;display:block;margin:0 auto}
+.plansvg .floor{fill:#fbfcfd}
+.plansvg .wall{fill:none;stroke:#5d6b78;stroke-width:2.5;stroke-linejoin:round}
+.plansvg .blk{fill:#2b3640}
+.plansvg .scr{fill:#3c4853}
+.plansvg .eq,.plansvg .bar{fill:#fff;stroke:#8a96a2;stroke-width:1.5}
+.plansvg .lb{font-size:17px;fill:#46525e;text-anchor:middle;font-weight:600}
+.plansvg .lb.sm{font-size:12px}
+.plansvg rect:not([class]){fill:#fff;stroke:#a8b3bd;stroke-width:1.3}
+.plansvg .ch rect{fill:#fff;stroke:#a8b3bd;stroke-width:1.3}
+.plansvg .tt{fill:#fff;stroke:#7d8994;stroke-width:1.5}
+.plansvg .tl{stroke:#c3ccd4;stroke-width:1}
+.plansvg .door{fill:none;stroke:#7d8994;stroke-width:1.5}
+.plansvg .pn circle{fill:#fff;stroke:#7d8994;stroke-width:1.5}
+.plansvg .pn text{font-size:15px;font-weight:800;fill:#46525e;text-anchor:middle}
+.plansvg .pt.on .tt{fill:var(--cs);stroke:var(--c);stroke-width:2.5}
+.plansvg .pt.on .ch rect{fill:var(--c);stroke:var(--c)}
+.plansvg .pn.on circle{fill:var(--c);stroke:#fff;stroke-width:3;animation:ping 1.8s ease-out infinite}
+.plansvg .pn.on text{fill:#fff;font-size:19px}
+@keyframes ping{0%{stroke-opacity:1;stroke-width:3}100%{stroke-opacity:0;stroke-width:26}}
+@media(prefers-reduced-motion:reduce){.plansvg .pn.on circle{animation:none}}
+.tb.solo{grid-column:1/-1;padding:0;overflow:hidden;display:grid;grid-template-columns:minmax(230px,24%) minmax(0,1fr) auto;height:calc(100dvh - 210px);min-height:440px;max-height:640px;animation:fadein .5s ease both}
 .solo .hero{position:relative;background:linear-gradient(170deg,#fff 0%,var(--cs) 70%);padding:30px 32px;display:flex;flex-direction:column;justify-content:center;gap:6px;border-right:1px solid var(--line);overflow:hidden}
 .solo .hero>*{position:relative}
 .solo .peaks{position:absolute;left:0;right:0;bottom:0;width:100%;height:26%;opacity:.9}
@@ -118,7 +140,7 @@ body.done #console{display:none}
 .tb.solo .seat.wait{background:#f8fafc;border:1px solid #edf1f5}
 .tb.solo .seat.wait span{color:var(--mute)}
 .tb.solo .note{margin-top:12px}
-@media(max-width:860px){.tb.solo{grid-template-columns:minmax(0,1fr);height:auto;max-height:none;min-height:0}.solo .hero{border-right:0;border-bottom:1px solid var(--line);padding:22px 20px 60px}.solo .side{padding:16px}.tb.solo .seats{grid-template-rows:none;grid-auto-rows:52px}.solo .peaks{height:50%}}
+@media(max-width:860px){.solo .plan{padding:4px 16px 18px}.plansvg{height:auto;width:100%;max-width:360px}.tb.solo{grid-template-columns:minmax(0,1fr);height:auto;max-height:none;min-height:0}.solo .hero{border-right:0;border-bottom:1px solid var(--line);padding:22px 20px 60px}.solo .side{padding:16px}.tb.solo .seats{grid-template-rows:none;grid-auto-rows:52px}.solo .peaks{height:50%}}
 @media(max-width:520px){.tb.solo .seats{grid-template-columns:minmax(0,1fr);grid-auto-rows:46px;gap:6px}.solo .sh{flex-direction:column;align-items:flex-start;gap:6px}}
 @keyframes fadein{0%{opacity:0;transform:translateY(4px)}}
 .tb.win{animation:win 1s ease 2}
@@ -229,7 +251,7 @@ const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set
 const P=DATA.people,G=DATA.caps.length,OFFS=DATA.offs;
 const TOK='fg-weiya-live-tok';
 const offIdx=o=>Math.max(0,OFFS.indexOf(o))%2;
-const tname=t=>MOUNT[t%MOUNT.length];
+const tname=t=>'號桌';
 const COL=[['#0e7c86','#dff2f3'],['#2f6fd0','#e4edfb'],['#5b4bc4','#ebe9fa'],['#2e8b57','#e2f2e8'],['#d0583a','#fbe8e2'],['#a24bb0','#f4e6f6'],['#b07d0c','#fbf1d8']];
 const cv_=t=>`--c:${COL[t%COL.length][0]};--cs:${COL[t%COL.length][1]}`;
 const narrow=()=>matchMedia('(max-width:860px)').matches;
@@ -254,6 +276,27 @@ function seatHTML(i,k,fresh,showWait){
   const w=showWait&&!isDrawn(i);
   return `<div class="seat t${offIdx(P[i].off)}${me&&i===me.pid&&!host?' me':''}${w?' wait':''}${fresh?' new':''}" style="animation-delay:${fresh?k*60:0}ms"><span>${esc(P[i].zh)}</span><small>${w?'尚未抽':esc(P[i].en)}</small></div>`;
 }
+const SPOTS=[[266,255,0],[132,322,30],[392,318,-30],[270,380,0],[140,462,30],[402,470,-30],[270,556,0]];
+function planSVG(mt){
+  const ch=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/>`;
+  const tbl=(k)=>{const [x,y,a]=SPOTS[k],on=k===mt;
+    const chairs=[-28,-4,20].map(cy=>ch(-49,cy-9,20,18)+ch(29,cy-9,20,18)).join('')+ch(-23,48,19,20)+ch(4,48,19,20);
+    return `<g class="pt${on?' on':''}" transform="translate(${x} ${y}) rotate(${a})"><g class="ch">${chairs}</g><rect class="tt" x="-26" y="-42" width="52" height="84" rx="2"/><line class="tl" x1="0" y1="-42" x2="0" y2="42"/></g><g class="pn${on?' on':''}" transform="translate(${x} ${y})"><circle r="${on?17:14}"/><text y="${on?6:5}">${k+1}</text></g>`};
+  const bars=[0,1].map(b=>`<rect class="bar" x="440" y="${95+b*76}" width="40" height="76"/><text class="lb sm" x="460" y="${137+b*76}">吧台</text>`+[0,1,2].map(c=>ch(483,103+b*76+c*22,16,18)).join('')).join('');
+  return `<svg viewBox="0 0 530 820" class="plansvg" role="img" aria-label="場地座位圖，你在第 ${mt+1} 桌">
+<path class="floor" d="M25 42 H430 V62 H502 V788 H25 V622 H66 V545 H25 V412 H66 V366 H25 V265 H66 V188 H25 Z"/><path class="wall" d="M190 42 H25 V188 H66 V265 H25 V366 H66 V412 H25 V545 H66 V622 H25 V788 H306 M402 788 H502 V62 H430 V42 H332"/>
+<rect class="blk" x="502" y="370" width="10" height="72"/>
+<text class="lb" x="261" y="20">120"</text><rect class="scr" x="192" y="28" width="138" height="14"/><rect x="200" y="32" width="122" height="5" fill="#fff"/><text class="lb" x="261" y="62">16:9</text>
+<g transform="translate(160 92) rotate(-25)"><rect class="eq" x="-12" y="-12" width="24" height="24"/><rect class="eq" x="-6" y="-6" width="12" height="12"/></g>
+<text class="lb" x="268" y="120">120吋外架式投影</text>
+<rect class="eq" x="236" y="140" width="50" height="34" rx="3"/><rect class="eq" x="254" y="134" width="14" height="8"/>
+${bars}
+${[0,1,2,3,4,5,6].map(tbl).join('')}
+<rect class="bar" x="76" y="748" width="180" height="32"/><text class="lb" x="166" y="770">茶點區</text>
+<path class="door" d="M306 788 h48 M354 788 a48 48 0 0 0 -48 -48 M402 788 h-48 M354 788 a48 48 0 0 1 48 -48 M378 812 V768 M372 776 l6 -10 l6 10"/>
+<text class="lb sm" x="354" y="814">入口</text>
+</svg>`;
+}
 const PEAKS='<svg class="peaks" viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true"><path d="M0 160 L0 110 L70 70 L120 95 L200 30 L260 80 L300 60 L380 120 L440 75 L520 105 L600 60 L600 160Z" fill="var(--cs)"/><path d="M0 160 L0 130 L90 95 L150 120 L230 70 L300 115 L360 90 L430 135 L500 100 L600 125 L600 160Z" fill="var(--c)" fill-opacity=".28"/></svg>';
 function soloHTML(t,fresh){
   const ids=mem(t),cap=DATA.caps[t],n=ids.length,m=P[me.pid];
@@ -263,7 +306,8 @@ function soloHTML(t,fresh){
   const dots=Array.from({length:cap},(_,k)=>`<i class="${k<n?'on':''}"></i>`).join('');
   const msg=justDrew?'抽籤完成！':'您似乎已經抽過了。如果抽到的不是您本人，請找主持人。';
   return `<div class="hero">${PEAKS}<div class="hk">${esc(m.zh)} ${esc(m.en)}・${esc(m.off)}</div><div class="hl">尾牙當天，你坐在</div><div class="hn"><span class="num">${t+1}</span><b>${esc(tname(t))}</b></div><p class="hm">${msg}</p></div>
-<div class="side"><div class="sh"><h3>同桌夥伴</h3><div class="hc"><div class="dots">${dots}</div><span>已抽 ${n} / ${cap} 人</span></div></div><div class="seats">${seats}</div><p class="note">同桌的人抽完後，名字會即時出現在這裡。其他桌在尾牙當天才會揭曉。</p></div>`;
+<div class="side"><div class="sh"><h3>同桌夥伴</h3><div class="hc"><div class="dots">${dots}</div><span>已抽 ${n} / ${cap} 人</span></div></div><div class="seats">${seats}</div><p class="note">同桌的人抽完後，名字會即時出現在這裡。其他桌在尾牙當天才會揭曉。</p></div>
+<div class="plan"><div class="sh"><h3>座位位置</h3></div>${planSVG(t)}</div>`;
 }
 function tableHTML(t,reveal,fresh,showWait){
   const ids=mem(t),cap=DATA.caps[t];
