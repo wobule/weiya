@@ -176,7 +176,9 @@ body.done #console{display:none}
 @keyframes pop{0%{opacity:0}}
 .seat.wait{opacity:.55;background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
 .veil{display:grid;place-items:center;height:calc(var(--n,7) * var(--row) + (var(--n,7) - 1) * var(--gap));border-radius:9px;background:repeating-linear-gradient(135deg,var(--cs,var(--soft)) 0 10px,transparent 10px 20px);color:var(--mute);font-size:13px}
-.bal{font-size:13px;color:var(--mute);margin:-4px 0 6px;min-height:18px;line-height:1.35}
+.bal{font-size:12px;color:var(--mute);margin:-4px 0 6px;height:34px;overflow:hidden;line-height:1.4}
+body.hosting .seat,#full .seat{font-size:min(14px,calc(var(--row) * .62))}
+body.hosting .seat small,#full .seat small{font-size:min(12px,calc(var(--row) * .52))}
 .tag.done{background:var(--soft);color:var(--mute)}
 
 .host{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
@@ -186,10 +188,11 @@ footer{padding-block:2px 8px;color:var(--mute);font-size:13px}
 footer .wrap{display:flex;justify-content:space-between;gap:12px;align-items:center}
 footer button{background:none;color:var(--mute);font-weight:500;min-height:36px;padding:0 6px;text-decoration:underline}
 dialog{border:0;border-radius:16px;padding:22px;width:min(400px,92vw);background:var(--panel);color:var(--ink)}
-#full{width:min(1200px,96vw);max-height:92vh;overflow:auto}
+#full{width:min(1500px,97vw);max-height:96vh;overflow:auto}
 .fullHead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .fullBtns{display:flex;gap:8px}.fullBtns button{background:var(--panel);border:1px solid var(--line)}.fullBtns button.pri{background:var(--navy2);color:#fff;border-color:var(--navy2)}
-#fullGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+#fullGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:900px){#fullGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{body>*:not(#full){display:none!important}#full{position:static;width:auto;max-height:none;overflow:visible;padding:0}.fullBtns,#full .note,.undo{display:none!important}#fullGrid{grid-template-columns:repeat(2,1fr)}#fullGrid .tb{break-inside:avoid}}
 dialog::backdrop{background:#0c22314d}
 dialog input{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:10px;padding:0 14px;background:var(--bg);font-size:20px;letter-spacing:.3em;margin:6px 0 14px}
@@ -237,6 +240,7 @@ dialog input{width:100%;min-height:48px;border:1.5px solid var(--line);border-ra
       <button id="hHide" type="button">重新蓋上</button>
       <button id="hCopy" type="button">複製分桌結果</button>
       <button id="hAns" type="button">複製問卷回答</button>
+      <button id="hReset" type="button">回到抽籤前（測試用）</button>
       <button id="hExit" type="button">離開主持人模式</button>
     </div>
   </section>
@@ -366,6 +370,21 @@ function syncQ(){
   $('qHint').textContent=!ok?'請先在左邊輸入並點選你的名字。':busy?'抽籤中…':answered()?'都回答好了，可以按「抽籤」了！':`已回答 ${n} / ${QUESTIONS.length} 題，全部回答後才能抽籤。`;
   $('go2').disabled=!ok||busy||!answered();
 }
+function fitRows(grid,avail,scope){
+  const cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length||4,rows=Math.ceil(G/cols);
+  const cardH=(avail-(rows-1)*10)/rows,cap=Math.max(...DATA.caps);
+  const row=Math.floor((cardH-23-34-40-(cap-1)*4)/cap);
+  scope.style.setProperty('--row',Math.max(14,Math.min(25,row))+'px');
+}
+function fitHost(){
+  const root=document.documentElement;
+  if(!host||innerWidth<900){root.style.removeProperty('--row');}
+  else{const tb=$('tables'),top=tb.getBoundingClientRect().top+scrollY;
+    fitRows(tb,innerHeight-top-$('hostBar').offsetHeight-12-document.querySelector('footer').offsetHeight-16,root);}
+  const f=$('full');
+  if(f.open&&innerWidth>=900){f.style.removeProperty('--row');const g=$('fullGrid');fitRows(g,innerHeight*.96-(f.scrollHeight-g.offsetHeight)-6,f)}
+}
+addEventListener('resize',fitHost);
 function renderTables(){
   const box=$('tables');
   if(!host&&me){
@@ -424,7 +443,7 @@ function reel(t,i){
   r.innerHTML=`<div class="k">${esc(P[i].zh)} 的桌次</div><div class="n num">${t+1}</div><div class="nm">${esc(tname(t))}</div><div class="mates">${esc(txt)}</div>`;
 }
 function hot(t){document.querySelectorAll('.tb.hot').forEach(e=>e.classList.remove('hot'));if(t!=null)$('tb'+t)?.classList.add('hot')}
-function render(){renderConsole();renderTables();renderLive();$('foot').textContent=`共 ${P.length} 位同事・${G} 桌`}
+function render(){renderConsole();renderTables();renderLive();fitHost();$('foot').textContent=`共 ${P.length} 位同事・${G} 桌`}
 
 function setMe(m){
   me=m||null;T={};
@@ -494,7 +513,7 @@ function fullHTML(){
 }
 function openFull(){
   const h=host;host=true;$('fullGrid').innerHTML=fullHTML();host=h;
-  fillUndo();$('full').showModal();
+  fillUndo();$('full').showModal();fitHost();
 }
 function fillUndo(){
   const opts=order.map(i=>`<option value="${i}">${esc(P[i].zh)} ${esc(P[i].en)}</option>`).join('');
@@ -592,6 +611,22 @@ $('hAns').onclick=async()=>{
 };
 $('hAll').onclick=async()=>{for(let t=0;t<G;t++)if(!shown.has(t)){await reveal(t);await sleep(reduce?0:450)}};
 $('hHide').onclick=()=>{shown=new Set();ss.del('fg-shown');$('tables').dataset.sig='';renderTables()};
+let resetArm=0;
+$('hReset').onclick=async()=>{
+  const b=$('hReset');
+  if(Date.now()-resetArm>4000){resetArm=Date.now();b.textContent='再按一次確認（會撤銷這台裝置的抽籤）';setTimeout(()=>{if(Date.now()-resetArm>=4000)b.textContent='回到抽籤前（測試用）'},4100);return}
+  resetArm=0;b.disabled=true;
+  try{
+    const tok=store.get(TOK);let who='';
+    if(tok){const m=await rpc('mine',{tok});if(m){const u=await rpc('host_undo',{pin,p:m.pid});if(!u.ok)throw 0;who=P[m.pid].zh}}
+    if($('full').open)$('full').close();
+    store.del(TOK);ans={};sel=null;justDrew=false;
+    host=false;pin=null;hostP=null;T={};ss.del('fg-pin');me=null;
+    $('q').value='';$('tables').dataset.sig='';render();await refresh();
+    toast(who?`已撤銷 ${who} 的抽籤，回到抽籤前的畫面`:'已回到抽籤前的畫面');
+  }catch(e){toast('重設失敗，請再試一次')}
+  b.disabled=false;b.textContent='回到抽籤前（測試用）';
+};
 $('hExit').onclick=()=>{host=false;pin=null;hostP=null;T={};ss.del('fg-pin');me=null;render();refresh()};
 addEventListener('claude:export',e=>e.detail.setRows('#tables',host?P.map((p,i)=>({'中文名':p.zh,'英文名':p.en,'辦公室':p.off,'桌次':T[i]!=null?`${T[i]+1} ${tname(T[i])}`:'','已抽':drawn.has(i)?'是':'否'})):[]));
 
