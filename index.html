@@ -184,6 +184,7 @@ body.hosting .seat small,#full .seat small{font-size:min(12px,calc(var(--row) * 
 .host{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
 .host button{background:var(--panel);border:1px solid var(--line)}
 .host button.pri{background:var(--navy2);color:#fff;border-color:var(--navy2)}
+.host button.danger{color:#b42318;border-color:#f3c4bf;margin-left:auto}
 footer{padding-block:2px 8px;color:var(--mute);font-size:13px}
 footer .wrap{display:flex;justify-content:space-between;gap:12px;align-items:center}
 footer button{background:none;color:var(--mute);font-weight:500;min-height:36px;padding:0 6px;text-decoration:underline}
@@ -235,12 +236,7 @@ dialog input{width:100%;min-height:48px;border:1.5px solid var(--line);border-ra
     <div id="tables"></div>
     <div class="host" id="hostBar" hidden>
       <button id="hFull" type="button">預覽完整名單</button>
-      <button id="hNext" type="button" class="pri">揭曉下一桌</button>
-      <button id="hAll" type="button">全部揭曉</button>
-      <button id="hHide" type="button">重新蓋上</button>
-      <button id="hCopy" type="button">複製分桌結果</button>
-      <button id="hAns" type="button">複製問卷回答</button>
-      <button id="hReset" type="button">回到抽籤前（測試用）</button>
+      <button id="hReset" type="button" class="danger">重置全部抽籤</button>
       <button id="hExit" type="button">離開主持人模式</button>
     </div>
   </section>
@@ -399,7 +395,7 @@ function renderTables(){
   }
   const html=DATA.caps.map((c,t)=>{
     const own=!host&&me&&me.t===t;
-    const rev=host?shown.has(t):own;
+    const rev=host?true:own;
     return `<article class="tb${own?' mine':''}" id="tb${t}" style="${cv_(t)}">${tableHTML(t,rev,false,own)}</article>`;
   }).join('');
   if(box.dataset.sig!==html){box.innerHTML=html;box.dataset.sig=html}
@@ -414,7 +410,7 @@ function renderLive(){
 function renderConsole(){
   document.body.classList.toggle('done',!host&&!!me&&!busy);document.body.classList.toggle('hosting',host);
   $('console').hidden=host;$('hostBar').hidden=!host;
-  $('sub').textContent=host?'主持人模式：在大螢幕上一桌一桌揭曉。':(me?'尾牙當天就坐這一桌，先認識一下同桌的夥伴吧。':'輸入你的名字，抽出尾牙當天的分組桌次。');
+  $('sub').textContent=host?'主持人模式：完整分組名單，請勿投影。':(me?'尾牙當天就坐這一桌，先認識一下同桌的夥伴吧。':'輸入你的名字，抽出尾牙當天的分組桌次。');
   $('hostBtn').hidden=host;
   if(host)return;
   const done=!!me;
@@ -549,7 +545,7 @@ async function refresh(){
   if(busy)return;
   renderLive();
   if(host){
-    shown.forEach(t=>{const el=$('tb'+t);if(el)el.innerHTML=tableHTML(t,true,false,false)});
+    renderTables();fitHost();
     if($('full').open){$('fullGrid').innerHTML=fullHTML();if(!$('uGo').dataset.armed)fillUndo()}
   }else{
     renderConsole();renderTables();
@@ -595,37 +591,27 @@ $('pinForm').addEventListener('submit',async e=>{
     applyHost(r.people);render();openFull();
   }catch(x){toast('連線失敗，請再試一次')}
 });
-$('hNext').onclick=next;
+
 $('hFull').onclick=openFull;
 $('fClose').onclick=()=>$('full').close();
 $('fPrint').onclick=()=>print();
 $('uGo').onclick=undo;
 $('uSel').onchange=()=>{$('uGo').dataset.armed='';$('uGo').textContent='撤銷這個人的抽籤'};
 const copy=async()=>{try{await navigator.clipboard.writeText(resultText());toast('已複製')}catch(e){toast('這個視窗不允許複製')}};
-$('fCopy').onclick=copy;$('hCopy').onclick=copy;
-$('hAns').onclick=async()=>{
-  const rows=(hostP||[]).filter(x=>x.drawn&&x.ans);const keys=[...new Set(rows.flatMap(x=>Object.keys(x.ans)))];
-  const cell=v=>String(v??'').replace(/[\t\n]/g,' ');
-  const txt=[['中文名','英文名','辦公室','桌次',...keys].join('\t'),...rows.map(x=>[P[x.pid].zh,P[x.pid].en,P[x.pid].off,`${x.t+1} 號桌`,...keys.map(k=>x.ans[k])].map(cell).join('\t'))].join('\n');
-  try{await navigator.clipboard.writeText(txt);toast(`已複製 ${rows.length} 筆回答，可直接貼到 Excel`)}catch(e){toast('這個視窗不允許複製')}
-};
-$('hAll').onclick=async()=>{for(let t=0;t<G;t++)if(!shown.has(t)){await reveal(t);await sleep(reduce?0:450)}};
-$('hHide').onclick=()=>{shown=new Set();ss.del('fg-shown');$('tables').dataset.sig='';renderTables()};
+$('fCopy').onclick=copy;
 let resetArm=0;
 $('hReset').onclick=async()=>{
-  const b=$('hReset');
-  if(Date.now()-resetArm>4000){resetArm=Date.now();b.textContent='再按一次確認（會撤銷這台裝置的抽籤）';setTimeout(()=>{if(Date.now()-resetArm>=4000)b.textContent='回到抽籤前（測試用）'},4100);return}
+  const b=$('hReset'),n=drawn.size;
+  if(Date.now()-resetArm>5000){resetArm=Date.now();b.textContent=`確定清除全部 ${n} 筆抽籤？5 秒內再按一次`;setTimeout(()=>{if(Date.now()-resetArm>=5000)b.textContent='重置全部抽籤'},5100);return}
   resetArm=0;b.disabled=true;
   try{
-    const tok=store.get(TOK);let who='';
-    if(tok){const m=await rpc('mine',{tok});if(m){const u=await rpc('host_undo',{pin,p:m.pid});if(!u.ok)throw 0;who=P[m.pid].zh}}
+    const u=await rpc('host_reset',{pin});if(!u.ok)throw 0;
     if($('full').open)$('full').close();
-    store.del(TOK);ans={};sel=null;justDrew=false;
-    host=false;pin=null;hostP=null;T={};ss.del('fg-pin');me=null;
-    $('q').value='';$('tables').dataset.sig='';render();await refresh();
-    toast(who?`已撤銷 ${who} 的抽籤，回到抽籤前的畫面`:'已回到抽籤前的畫面');
-  }catch(e){toast('重設失敗，請再試一次')}
-  b.disabled=false;b.textContent='回到抽籤前（測試用）';
+    store.del(TOK);ans={};sel=null;justDrew=false;me=null;T={};drawn=new Set();order=[];
+    $('q').value='';$('tables').dataset.sig='';await refresh();render();
+    toast(`已清除全部 ${u.n} 筆抽籤，所有同事都可以重新抽`);
+  }catch(e){toast('重置失敗，請再試一次')}
+  b.disabled=false;b.textContent='重置全部抽籤';
 };
 $('hExit').onclick=()=>{host=false;pin=null;hostP=null;T={};ss.del('fg-pin');me=null;render();refresh()};
 addEventListener('claude:export',e=>e.detail.setRows('#tables',host?P.map((p,i)=>({'中文名':p.zh,'英文名':p.en,'辦公室':p.off,'桌次':T[i]!=null?`${T[i]+1} ${tname(T[i])}`:'','已抽':drawn.has(i)?'是':'否'})):[]));
