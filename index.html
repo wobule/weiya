@@ -399,7 +399,7 @@ const QUESTIONS=[
   {t:'（範例題）今年最難忘的一件事是什麼？',type:'text',ph:'一句話就好'},
   {t:'（範例題）尾牙你最期待哪個環節？',type:'choice',opts:['美食','抽獎','表演','認識其他同事']},
   {t:'（範例題）用一個詞形容 2026 年的自己',type:'text',ph:'例如：充實'},
-  {t:'這一年走下來，總有人在你需要的時候拉了你一把。想對他說聲謝謝嗎？',thx:true,type:'text',ph:'寫下名字，也可以說說為什麼'}
+  {t:'這一年走下來，總有人拉了你一把。想在尾牙上跟他說聲謝謝嗎？',thx:true,type:'text',ph:'寫下名字，也可以說說為什麼'}
 ];
 let ans={};
 const answered=()=>QUESTIONS.every((q,k)=>(ans[k]||'').trim());
@@ -744,31 +744,12 @@ $('pinForm').addEventListener('submit',async e=>{
 
 $('hFull').onclick=openFull;
 
-// ----- 輪播背景音樂：瀏覽器即時合成的原創輕柔鋼琴，不用任何音樂檔，沒有版權問題 -----
-const BGM={ctx:null,master:null,timer:0,next:0,step:0,on:false};
-window.__bgm=BGM;
-function bgmVerb(c){const len=c.sampleRate*3.2,b=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}const v=c.createConvolver();v.buffer=b;return v}
-const BGM_CH=[[60,67,76,79,83],[57,64,72,76,79],[53,60,69,72,76],[55,62,71,74,79]]; // Cmaj7 Am7 Fmaj7 G
-const BGM_MEL=[88,86,84,83,84,86,88,91, 88,86,84,81,83,84,86,84, 84,86,88,89,88,86,84,81, 83,84,86,88,86,83,79,0];
-function bgmNote(m,t,dur,vol){const c=BGM.ctx,f=440*Math.pow(2,(m-69)/12);
-  [[1,'sine',1],[2,'sine',.18],[3,'triangle',.06]].forEach(([mul,ty,amp])=>{const o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.value=f*mul;
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*amp,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(BGM.bus);o.start(t);o.stop(t+dur+.05)})}
-function bgmTick(){const c=BGM.ctx;const beat=60/66/2; // 66 bpm, 八分音符
-  while(BGM.next<c.currentTime+1.2){const i=BGM.step,bar=Math.floor(i/8)%4,ch=BGM_CH[bar],t=BGM.next;
-    if(i%8===0){bgmNote(ch[0]-12,t,4.5,.16);bgmNote(ch[0],t,4,.09)}
-    const arp=[1,2,3,4,3,2,3,2][i%8];bgmNote(ch[arp],t,2.6,.055);
-    const mm=BGM_MEL[i%32];if(mm&&i%2===0&&Math.floor(i/32)%2===1)bgmNote(mm,t,3,.07);
-    BGM.next+=beat;BGM.step++}}
-function bgmStart(){try{
-  const c=BGM.ctx=BGM.ctx||new AudioContext();c.resume&&c.resume();
-  if(BGM.on)return;BGM.on=true;
-  BGM.master=c.createGain();BGM.master.gain.setValueAtTime(0,c.currentTime);BGM.master.gain.linearRampToValueAtTime(.75,c.currentTime+4);
-  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=6000;
-  const verb=bgmVerb(c),wet=c.createGain();wet.gain.value=.45;
-  BGM.bus=c.createGain();BGM.bus.gain.value=4;const comp=c.createDynamicsCompressor();comp.threshold.value=-20;comp.knee.value=12;comp.ratio.value=4;comp.attack.value=.01;comp.release.value=.4;BGM.bus.connect(lp);lp.connect(comp);lp.connect(verb).connect(wet).connect(comp);comp.connect(BGM.master);BGM.master.connect(c.destination);
-  BGM.next=c.currentTime+.2;BGM.step=0;bgmTick();BGM.timer=setInterval(bgmTick,300)}catch(e){}}
-function bgmStop(){if(!BGM.on)return;BGM.on=false;clearInterval(BGM.timer);const c=BGM.ctx,m=BGM.master;
-  try{m.gain.cancelScheduledValues(c.currentTime);m.gain.setValueAtTime(m.gain.value,c.currentTime);m.gain.linearRampToValueAtTime(0,c.currentTime+2.5);setTimeout(()=>{try{m.disconnect()}catch(e){}},2800)}catch(e){}}
+// ----- 輪播背景音樂：Happy Acoustic Guitar Background Music by Music_Unlimited (Pixabay Content License) -----
+const BGM={el:null,on:false,fade:0};window.__bgm=BGM;
+function bgmEl(){if(!BGM.el){const a=new Audio('bgm.mp3');a.loop=true;a.preload='auto';a.volume=0;BGM.el=a}return BGM.el}
+function bgmFade(to,ms,done){clearInterval(BGM.fade);const a=bgmEl(),from=a.volume,t0=performance.now();BGM.fade=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);a.volume=Math.max(0,Math.min(1,from+(to-from)*k));if(k>=1){clearInterval(BGM.fade);done&&done()}},50)}
+function bgmStart(){const a=bgmEl();BGM.on=true;try{const p=a.play();p&&p.then(()=>bgmFade(.7,3000)).catch(()=>{})}catch(e){}}
+function bgmStop(){if(!BGM.on)return;BGM.on=false;bgmFade(0,2000,()=>{if(!BGM.on)BGM.el.pause()})}
 // ----- 感謝輪播 -----
 const THX_Q=(QUESTIONS.find(q=>q.thx)||{}).t;
 let thxTitle='',thxList=[],thxI=0,thxTimer=0,thxPaused=false;
@@ -802,9 +783,9 @@ async function thxNext(d){
 }
 function thxClose(){if(THX_WIN){bgmStop();setTimeout(()=>window.close(),300);return}clearTimeout(thxTimer);bgmStop();$('thx').hidden=true;document.title=thxTitle||document.title;document.body.classList.remove('thxOn');$('thxStage').innerHTML='';if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
 $('hThx').onclick=()=>{const w=window.open(location.pathname+'?thx=1','fgThx','width=1280,height=760');if(!w)thxOpen();else try{w.focus()}catch(e){}};
-function thxNeedTap(){const c=BGM.ctx;if(c&&c.state==='running'&&document.fullscreenElement)return;
+function thxNeedTap(){if(BGM.el&&!BGM.el.paused&&document.fullscreenElement)return;
   if($('thxGo'))return;const b=document.createElement('button');b.id='thxGo';b.type='button';b.className='thx-go';b.textContent='▶ 點一下開始播放（音樂＋全螢幕）';
-  b.onclick=()=>{try{BGM.ctx&&BGM.ctx.resume()}catch(e){}try{const f=document.documentElement.requestFullscreen();f&&f.catch(()=>{})}catch(e){}b.remove()};
+  b.onclick=()=>{bgmStart();try{const f=document.documentElement.requestFullscreen();f&&f.catch(()=>{})}catch(e){}b.remove()};
   $('thx').appendChild(b)}
 $('thxX').onclick=thxClose;
 addEventListener('keydown',e=>{if($('thx').hidden)return;
