@@ -744,6 +744,7 @@ $('hFull').onclick=openFull;
 
 // ----- 輪播背景音樂：瀏覽器即時合成的原創輕柔鋼琴，不用任何音樂檔，沒有版權問題 -----
 const BGM={ctx:null,master:null,timer:0,next:0,step:0,on:false};
+window.__bgm=BGM;
 function bgmVerb(c){const len=c.sampleRate*3.2,b=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}const v=c.createConvolver();v.buffer=b;return v}
 const BGM_CH=[[48,55,64,67,71],[45,52,60,64,67],[41,48,57,60,64],[43,50,59,62,67]]; // Cmaj7 Am7 Fmaj7 G
 const BGM_MEL=[76,74,72,71,72,74,76,79, 76,74,72,69,71,72,74,72, 72,74,76,77,76,74,72,69, 71,72,74,76,74,71,67,0];
@@ -759,10 +760,10 @@ function bgmTick(){const c=BGM.ctx;const beat=60/66/2; // 66 bpm, 八分音符
 function bgmStart(){try{
   const c=BGM.ctx=BGM.ctx||new AudioContext();c.resume&&c.resume();
   if(BGM.on)return;BGM.on=true;
-  BGM.master=c.createGain();BGM.master.gain.setValueAtTime(0,c.currentTime);BGM.master.gain.linearRampToValueAtTime(.55,c.currentTime+4);
+  BGM.master=c.createGain();BGM.master.gain.setValueAtTime(0,c.currentTime);BGM.master.gain.linearRampToValueAtTime(.9,c.currentTime+4);
   const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;
   const verb=bgmVerb(c),wet=c.createGain();wet.gain.value=.45;
-  BGM.bus=c.createGain();BGM.bus.connect(lp);lp.connect(BGM.master);lp.connect(verb).connect(wet).connect(BGM.master);BGM.master.connect(c.destination);
+  BGM.bus=c.createGain();BGM.bus.gain.value=4;const comp=c.createDynamicsCompressor();comp.threshold.value=-20;comp.knee.value=12;comp.ratio.value=4;comp.attack.value=.01;comp.release.value=.4;BGM.bus.connect(lp);lp.connect(comp);lp.connect(verb).connect(wet).connect(comp);comp.connect(BGM.master);BGM.master.connect(c.destination);
   BGM.next=c.currentTime+.2;BGM.step=0;bgmTick();BGM.timer=setInterval(bgmTick,300)}catch(e){}}
 function bgmStop(){if(!BGM.on)return;BGM.on=false;clearInterval(BGM.timer);const c=BGM.ctx,m=BGM.master;
   try{m.gain.cancelScheduledValues(c.currentTime);m.gain.setValueAtTime(m.gain.value,c.currentTime);m.gain.linearRampToValueAtTime(0,c.currentTime+2.5);setTimeout(()=>{try{m.disconnect()}catch(e){}},2800)}catch(e){}}
