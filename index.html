@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A year-end party seat draw for a company team. Each colleague types their own name on their phone, presses draw, and a light runs across the tables before revealing their table and tablemates; a live progress bar shows how many have drawn. Groups are balanced so each office and department is spread evenly across tables, and a host view reveals every table one by one on the big screen. Also called a seating lottery or table assignment reveal.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Iansui&family=Patrick+Hand&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;
 --navy:#064365;--navy2:#0b5781;--sky:#e6f1f8;--sky2:#cfe4f2;
@@ -301,6 +301,77 @@ dialog input{width:100%;min-height:48px;border:1.5px solid var(--line);border-ra
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:60;max-width:90vw}
 #toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== 手繪風：暖粉紙張、墨線、尾牙塗鴉 ===== */
+:root{--navy:#5a2342;--navy2:#b23a63;--sky:#fde9e8;--sky2:#efc3c8;--bg:#fff5f1;--panel:#fffdfa;--ink:#3a2a33;--mute:#725a66;--line:#cfaeb6;--soft:#fcecea;
+--tp:#1d5b74;--tpbg:#dff0f2;--ch:#84430f;--chbg:#fde5d6;--pen:#6b3550;
+--w1:255px 18px 225px 18px/18px 225px 18px 255px;--w2:18px 225px 18px 255px/255px 18px 225px 18px}
+body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.4' opacity='0.42'%3E %3Cpath stroke='%23e58a8f' d='M40 60 q10 -14 20 0 t20 0 t20 -1'/%3E%3Cpath stroke='%23d98a5f' d='M300 40 l4 13 l13 1 l-10 9 l4 13 l-12 -8 l-11 8 l4 -13 l-10 -9 l13 -1z'/%3E %3Cpath stroke='%23c9739b' d='M180 170 c-10 -14 10 -22 12 -8 c4 -13 23 -4 11 9 l-12 13z'/%3E%3Cpath stroke='%235aa39a' d='M60 250 l14 -9 M70 264 l17 -2 M56 236 l5 -15'/%3E %3Cpath stroke='%23e58a8f' d='M350 210 a11 11 0 1 1 -3 -8 a6 6 0 1 1 -8 7'/%3E%3Cpath stroke='%23d98a5f' d='M250 300 q8 -12 16 0 t16 0 t16 0'/%3E%3Cpath stroke='%235aa39a' d='M130 340 l3 -14 M130 340 l13 -5 M130 340 l-12 -7 M130 340 l-6 13 M130 340 l9 11'/%3E%3Cpath stroke='%23c9739b' d='M370 350 l9 9 m0 -10 l-10 11'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(900px 560px at 100% 0%,#ffdcd6 0,transparent 65%),radial-gradient(800px 560px at 0% 100%,#f9d3df 0,transparent 65%),#fff0eb;background-attachment:fixed;font-family:Iansui,"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif}
+body::before{content:"";position:fixed;left:0;right:0;bottom:0;height:min(24vh,220px);z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 260'%3E%3Cg fill='none' stroke='%236b3550' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E %3Cpath d='M6 222 C180 214 420 229 640 219 S850 224 894 218'/%3E%3Cpath d='M20 230 C240 224 500 236 880 227' opacity='.45'/%3E %3Cg transform='translate(150 150)'%3E%3Cpath fill='%23f2a7a0' fill-opacity='.6' d='M-72 6 C-66 50 -36 68 1 68 C38 68 68 48 73 5 Z'/%3E%3Cpath fill='%23fff' d='M-73 5 C-60 -12 62 -13 74 5 C58 19 -58 20 -73 5Z'/%3E%3Cpath d='M-30 68 l3 8 L28 75 l3 -8 M-48 32 q9 -10 18 0 t18 0 t18 0 t18 0 t18 0'/%3E%3Cpath d='M-26 -22 c-10 -13 10 -19 0 -34 M3 -25 c-10 -13 10 -21 0 -38 M31 -22 c-10 -13 10 -19 0 -34'/%3E%3Cpath d='M42 -2 L104 -58 M50 2 L112 -49'/%3E%3C/g%3E %3Cg transform='translate(350 168)'%3E%3Cpath fill='%238fc7bd' fill-opacity='.6' d='M-41 -20 L40 -23 L42 50 L-39 52Z'/%3E%3Cpath fill='%23f2a7a0' fill-opacity='.75' d='M-47 -38 L47 -41 L48 -21 L-46 -18Z'/%3E%3Cpath d='M-8 -39 L-7 51 M9 -40 L10 50 M0 -41 C-32 -76 -45 -47 0 -41 C30 -78 46 -50 0 -41'/%3E%3C/g%3E %3Cg transform='translate(445 186)'%3E%3Cpath fill='%23f6c3a3' fill-opacity='.7' d='M-27 -14 L26 -16 L28 34 L-25 35Z'/%3E%3Cpath d='M0 -15 L1 34 M-26 9 L27 7 M0 -15 C-19 -36 -26 -17 0 -15 C19 -37 27 -18 0 -15'/%3E%3C/g%3E %3Cg transform='translate(575 150)'%3E%3Cpath fill='%23e7a6c0' fill-opacity='.55' d='M-34 -52 C-31 -20 -21 -4 -7 0 C8 -3 19 -20 21 -53Z'/%3E%3Cpath d='M-7 0 L-6 64 M-26 67 C-14 61 4 61 14 67 M-31 -34 C-14 -28 4 -40 19 -34'/%3E%3C/g%3E %3Cg transform='translate(648 150) rotate(9)'%3E%3Cpath fill='%23f6c3a3' fill-opacity='.6' d='M-24 -52 C-23 -20 -14 -4 0 0 C15 -3 24 -20 26 -53Z'/%3E%3Cpath d='M0 0 L-4 62 M-23 63 C-12 57 6 60 16 66 M-23 -32 C-8 -38 8 -26 25 -33 M-46 -66 l-7 -13 M-38 -72 l0 -16 M-30 -66 l8 -13'/%3E%3C/g%3E %3Cg transform='translate(770 120) scale(1.35)'%3E%3Cpath d='M1 -46 C-2 -36 2 -30 0 -24'/%3E%3Cpath fill='%23ee8f86' fill-opacity='.55' d='M-13 -23 C-38 -17 -39 17 -12 24 C-4 26 6 25 13 23 C38 16 37 -18 12 -24 C4 -26 -6 -25 -13 -23Z'/%3E%3Cpath d='M-12 -24 C-23 -8 -21 10 -11 24 M0 -25 C-2 -8 2 9 0 25 M13 -24 C22 -8 22 9 12 23 M-14 -25 L15 -26 M-13 26 L14 25 M-6 27 C-8 36 -5 42 -7 49 M1 27 C-1 37 2 43 0 52 M7 27 C6 36 9 42 7 48'/%3E%3C/g%3E%3Cg transform='translate(850 92) scale(0.95)'%3E%3Cpath d='M1 -46 C-2 -36 2 -30 0 -24'/%3E%3Cpath fill='%23e7a6c0' fill-opacity='.55' d='M-13 -23 C-38 -17 -39 17 -12 24 C-4 26 6 25 13 23 C38 16 37 -18 12 -24 C4 -26 -6 -25 -13 -23Z'/%3E%3Cpath d='M-12 -24 C-23 -8 -21 10 -11 24 M0 -25 C-2 -8 2 9 0 25 M13 -24 C22 -8 22 9 12 23 M-14 -25 L15 -26 M-13 26 L14 25 M-6 27 C-8 36 -5 42 -7 49 M1 27 C-1 37 2 43 0 52 M7 27 C6 36 9 42 7 48'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") left 3vw bottom/contain no-repeat}
+.num{font-family:"Patrick Hand",Iansui,"Noto Sans TC",sans-serif}
+header{background:#fffaf7e8}
+header::after{height:8px;bottom:-4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='8'%3E%3Cpath d='M0 4 Q15 0 30 4 T60 4 T90 4 T120 4 T150 4 T180 4 T210 4 T240 4' fill='none' stroke='%23b23a63' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left center}
+h1{font-size:25px}
+.qpanel,.console,.tb,dialog{border:2px solid var(--pen);border-radius:var(--w1);box-shadow:3px 4px 0 #6b355026}
+.tb:nth-child(even),.console{border-radius:var(--w2)}
+.tb{border-color:var(--c,var(--pen))}
+.tools button,.host button,.fullBtns button,.row button,.undo button,.undo select{border:2px solid var(--pen);border-radius:var(--w1);background:var(--panel)}
+.host button.danger{color:#8f3350;border-color:#8f3350}
+.host button.pri,.fullBtns button.pri,.row button.pri{background:var(--navy2);color:#fff}
+.thxBtn{background:var(--navy2)!important;border:2px solid var(--pen)!important}
+.qi,#q,dialog input{border:2px solid #a98592;border-radius:var(--w1);background:#fffefc}
+.qi:focus,#q:focus{outline:none;border-color:var(--navy2);background:#fff}
+.qn{background:var(--navy2);border-radius:52% 48% 55% 45%/48% 55% 45% 52%;transform:rotate(-5deg)}
+.qt{font-size:18px}
+.qo span{border:2px solid #a98592;border-radius:var(--w2);background:#fffefc;font-size:16px}
+.qo input:checked+span{background:var(--navy2);border-color:var(--pen)}
+.who{border:2px dashed #cfa3ae;border-radius:var(--w1)}
+#sug:not(:empty){border:2px solid var(--pen);border-radius:14px 18px 12px 20px}
+.go2,#go{background:var(--navy2);border:2px solid var(--pen);border-radius:var(--w1);box-shadow:3px 4px 0 #6b355040}
+.go2:disabled,#go:disabled{background:#f3dfe0;border-color:#cfaeb6;color:#725a66;opacity:1}
+.seat{border-radius:9px 12px 8px 13px/12px 8px 13px 9px}
+.seat.wait{box-shadow:none;border:1.5px dashed #cfaeb6}
+.tb.solo .seat{border-radius:var(--w1)}
+.tb.solo .seat.wait{background:#fffaf8;border:1.5px dashed #cfaeb6}
+.seat.fix{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c,#6b3550) 45%,transparent)}
+.solo .hero{border-right:2px dashed #cfa3ae;background:linear-gradient(170deg,#fffdfa 0%,var(--cs) 70%)}
+.solo .hm{border-radius:var(--w1);border:1.5px solid #cfaeb6}
+.hsec{color:#fff!important;background:#24707a;border-radius:var(--w1)}
+.hgrid>section+section .hsec{background:var(--navy2)}
+.hgrid>section+section::before{border-color:#c48c9c}
+.hgrid .bal{height:auto;font-size:13px}
+.plansvg .floor{fill:#fffdfa}
+.plansvg .wall{stroke:var(--pen);stroke-width:3;stroke-linecap:round}
+.plansvg .blk,.plansvg .scr{fill:var(--pen)}
+.plansvg .tt,.plansvg .door,.plansvg .pn circle,.plansvg .stg,.plansvg .eq,.plansvg .bar{stroke:#8d6575;stroke-width:1.9}
+.plansvg rect:not([class]),.plansvg .ch rect{stroke:#b592a0;stroke-width:1.6}
+.plansvg .lb,.plansvg .pn text{fill:#5b3f4d}
+.plansvg .pt.on .tt,.plansvg .pt.on circle.tt{fill:var(--cs);stroke:var(--c);stroke-width:3}
+.plansvg .pt.on .ch rect{fill:var(--c);stroke:var(--c)}
+.plansvg .pn.on circle{fill:var(--c);stroke:#fff;stroke-width:3}
+.plansvg .pn.on text{fill:#fff}
+.plansvg .wall,.plansvg .tt,.plansvg .ch,.plansvg .eq,.plansvg .bar,.plansvg .scr,.plansvg .door,.plansvg .stg{filter:url(#wob)}
+.drawfx{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.4' opacity='0.42'%3E %3Cpath stroke='%23e58a8f' d='M40 60 q10 -14 20 0 t20 0 t20 -1'/%3E%3Cpath stroke='%23d98a5f' d='M300 40 l4 13 l13 1 l-10 9 l4 13 l-12 -8 l-11 8 l4 -13 l-10 -9 l13 -1z'/%3E %3Cpath stroke='%23c9739b' d='M180 170 c-10 -14 10 -22 12 -8 c4 -13 23 -4 11 9 l-12 13z'/%3E%3Cpath stroke='%235aa39a' d='M60 250 l14 -9 M70 264 l17 -2 M56 236 l5 -15'/%3E %3Cpath stroke='%23e58a8f' d='M350 210 a11 11 0 1 1 -3 -8 a6 6 0 1 1 -8 7'/%3E%3Cpath stroke='%23d98a5f' d='M250 300 q8 -12 16 0 t16 0 t16 0'/%3E%3Cpath stroke='%235aa39a' d='M130 340 l3 -14 M130 340 l13 -5 M130 340 l-12 -7 M130 340 l-6 13 M130 340 l9 11'/%3E%3Cpath stroke='%23c9739b' d='M370 350 l9 9 m0 -10 l-10 11'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(circle at 50% 30%,#fffaf6 0%,#ffe2dc 55%,#f8c9d4 100%)}
+.drawfx .sk,.drawfx .ss{color:#5a2342}
+.drawfx .dcol{border:3px solid var(--pen);border-radius:255px 26px 225px 26px/26px 225px 26px 255px;box-shadow:5px 7px 0 #6b355040}
+.drawfx .dcol+.dcol{border-radius:26px 225px 26px 255px/255px 26px 225px 26px}
+.thx{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.4' opacity='0.2'%3E %3Cpath stroke='%23ffd9d2' d='M40 60 q10 -14 20 0 t20 0 t20 -1'/%3E%3Cpath stroke='%23ffe3c9' d='M300 40 l4 13 l13 1 l-10 9 l4 13 l-12 -8 l-11 8 l4 -13 l-10 -9 l13 -1z'/%3E %3Cpath stroke='%23f7c6dc' d='M180 170 c-10 -14 10 -22 12 -8 c4 -13 23 -4 11 9 l-12 13z'/%3E%3Cpath stroke='%23c5ebe2' d='M60 250 l14 -9 M70 264 l17 -2 M56 236 l5 -15'/%3E %3Cpath stroke='%23ffd9d2' d='M350 210 a11 11 0 1 1 -3 -8 a6 6 0 1 1 -8 7'/%3E%3Cpath stroke='%23ffe3c9' d='M250 300 q8 -12 16 0 t16 0 t16 0'/%3E%3Cpath stroke='%23c5ebe2' d='M130 340 l3 -14 M130 340 l13 -5 M130 340 l-12 -7 M130 340 l-6 13 M130 340 l9 11'/%3E%3Cpath stroke='%23f7c6dc' d='M370 350 l9 9 m0 -10 l-10 11'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(ellipse at 30% 20%,#7a3355 0%,#4c1f3a 55%,#2c1225 100%)}
+.thx-bg i:nth-child(1){background:#d9657a}
+.thx-bg i:nth-child(2){background:#e08a5f}
+.thx-bg i:nth-child(3){background:#3f8f8a}
+.thx-bg i{opacity:.3}
+.slide .tx{line-height:1.6}
+.thx-go{background:var(--navy2);border:2px solid #ffe3dc;border-radius:var(--w1)}
+body.hosting::before{display:none}
+body.done::before{height:min(14vh,130px)}
+.solo .hk span{word-break:keep-all;font-size:15px}
+@media(max-width:860px){body::before,body.done::before{display:none}}
+.hgrid .tb{padding:8px 12px 8px 14px;border-radius:120px 12px 110px 12px/12px 90px 12px 120px}
+body.hosting .seat,#full .seat{font-size:min(15.5px,calc(var(--row) * .76))}
+body.hosting .seat small,#full .seat small{font-size:min(13px,calc(var(--row) * .62));opacity:1}
+@media(max-width:700px){h1{font-size:17px;letter-spacing:0}.top{gap:10px}.logo{height:20px}.ttl{padding-left:10px}}
+@media(max-width:860px){.solo .hero{border-right:0;border-bottom:2px dashed #cfa3ae}}
+@media print{body::before{display:none}}
 </style>
 </head>
 <body>
@@ -351,6 +422,7 @@ dialog input{width:100%;min-height:48px;border:1.5px solid var(--line);border-ra
   <div class="row"><button type="button" id="pinNo">取消</button><button type="submit" class="pri">進入</button></div>
 </form></dialog>
 <div id="thx" class="thx" hidden><div class="thx-bg"><i></i><i></i><i></i></div><div class="thx-top">2026 尾牙・我想感謝的…</div><div class="thx-stage" id="thxStage"></div><div class="thx-foot"><span id="thxN"></span></div><button id="thxX" class="thx-x" type="button" aria-label="結束輪播">✕</button></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="wob" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <canvas id="fx"></canvas>
 <div id="toast" role="status"></div>
 
@@ -370,7 +442,7 @@ const P=DATA.people,G=DATA.caps.length,OFFS=DATA.offs;
 const TOK='fg-weiya-live-tok';
 const offIdx=o=>Math.max(0,OFFS.indexOf(o))%2;
 const tname=t=>'號桌';
-const COL=[['#0e7c86','#dff2f3'],['#2f6fd0','#e4edfb'],['#5b4bc4','#ebe9fa'],['#2e8b57','#e2f2e8'],['#d0583a','#fbe8e2'],['#a24bb0','#f4e6f6'],['#b07d0c','#fbf1d8']];
+const COL=[['#0e7c86','#dff2f3'],['#2f6fd0','#e4edfb'],['#5b4bc4','#ebe9fa'],['#2e8b57','#e2f2e8'],['#d0583a','#fbe8e2'],['#a24bb0','#f4e6f6'],['#b23a63','#fbe3ea']];
 const cv_=t=>`--c:${COL[t%COL.length][0]};--cs:${COL[t%COL.length][1]}`;
 const narrow=()=>matchMedia('(max-width:860px)').matches;
 // 晚上尾牙：0 = 主桌，1–5 號桌
@@ -381,7 +453,7 @@ const FIX2={0:[{zh:'栗漢君',en:'Josh Li'}],1:[{zh:'陳威丞',en:'Wilson Chen
 const STAFF=new Set([16]);
 const fixOf=t=>FIX2[t]||[];
 const fixHTML=t=>fixOf(t).map(f=>`<div class="seat fix"><span>${esc(f.zh)}</span><small>${esc(f.en)}</small></div>`).join('');
-const COL2=[['#b07d0c','#fbf1d8'],['#d0583a','#fbe8e2'],['#2e8b57','#e2f2e8'],['#2f6fd0','#e4edfb'],['#a24bb0','#f4e6f6'],['#0e7c86','#dff2f3']];
+const COL2=[['#b23a63','#fbe3ea'],['#d0583a','#fbe8e2'],['#2e8b57','#e2f2e8'],['#2f6fd0','#e4edfb'],['#a24bb0','#f4e6f6'],['#0e7c86','#dff2f3']];
 const cvE=t=>`--c:${COL2[t][0]};--cs:${COL2[t][1]}`;
 const ename=t=>t===0?'主桌':t+' 號桌';
 const VIEW=eve=>eve
