@@ -265,6 +265,7 @@ body.thxOn>header,body.thxOn>main,body.thxOn>footer{visibility:hidden}
 .slide .by{margin-top:5vh;font-size:clamp(16px,1.8vw,26px);opacity:.82;letter-spacing:.06em}
 .slide .by::before{content:'';display:inline-block;width:2.4em;height:1px;background:currentColor;vertical-align:middle;margin-right:.8em;opacity:.6}
 .thx-foot #thxN{display:none}
+.thx-go{position:absolute;left:50%;bottom:9vh;transform:translateX(-50%);z-index:5;border:0;border-radius:999px;padding:16px 30px;font-size:20px;font-weight:700;color:#fff;background:#1f4e8c;box-shadow:0 8px 24px rgba(0,0,0,.18);cursor:pointer}
 .thx-foot{position:relative;padding:0 6vw 4vh;font-size:14px;opacity:.45;text-align:right}
 .thx-x{position:absolute;top:2vh;right:2vw;background:transparent!important;border:0!important;box-shadow:none!important;color:#fff;opacity:.15;font-size:22px;cursor:pointer}
 .thx-x:hover{opacity:.8}
@@ -403,6 +404,8 @@ const QUESTIONS=[
 let ans={};
 const answered=()=>QUESTIONS.every((q,k)=>(ans[k]||'').trim());
 let justDrew=false,sel=null,busy=false,sound=true,shown=new Set(),online=true;
+const THX_WIN=new URLSearchParams(location.search).has('thx');
+if(THX_WIN&&!ss.get('fg-pin')){try{const v=window.opener&&window.opener.sessionStorage.getItem('fg-pin');if(v)ss.set('fg-pin',v)}catch(e){}}
 let pin=ss.get('fg-pin'),host=!!pin;
 let me=null;                 // {pid,t,mates:[{pid,drawn}]}
 let T={},T2={};              // pid -> table (afternoon / evening), only what this viewer may know
@@ -746,8 +749,8 @@ $('hFull').onclick=openFull;
 const BGM={ctx:null,master:null,timer:0,next:0,step:0,on:false};
 window.__bgm=BGM;
 function bgmVerb(c){const len=c.sampleRate*3.2,b=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}const v=c.createConvolver();v.buffer=b;return v}
-const BGM_CH=[[48,55,64,67,71],[45,52,60,64,67],[41,48,57,60,64],[43,50,59,62,67]]; // Cmaj7 Am7 Fmaj7 G
-const BGM_MEL=[76,74,72,71,72,74,76,79, 76,74,72,69,71,72,74,72, 72,74,76,77,76,74,72,69, 71,72,74,76,74,71,67,0];
+const BGM_CH=[[60,67,76,79,83],[57,64,72,76,79],[53,60,69,72,76],[55,62,71,74,79]]; // Cmaj7 Am7 Fmaj7 G
+const BGM_MEL=[88,86,84,83,84,86,88,91, 88,86,84,81,83,84,86,84, 84,86,88,89,88,86,84,81, 83,84,86,88,86,83,79,0];
 function bgmNote(m,t,dur,vol){const c=BGM.ctx,f=440*Math.pow(2,(m-69)/12);
   [[1,'sine',1],[2,'sine',.18],[3,'triangle',.06]].forEach(([mul,ty,amp])=>{const o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.value=f*mul;
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*amp,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(BGM.bus);o.start(t);o.stop(t+dur+.05)})}
@@ -760,8 +763,8 @@ function bgmTick(){const c=BGM.ctx;const beat=60/66/2; // 66 bpm, 八分音符
 function bgmStart(){try{
   const c=BGM.ctx=BGM.ctx||new AudioContext();c.resume&&c.resume();
   if(BGM.on)return;BGM.on=true;
-  BGM.master=c.createGain();BGM.master.gain.setValueAtTime(0,c.currentTime);BGM.master.gain.linearRampToValueAtTime(.9,c.currentTime+4);
-  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;
+  BGM.master=c.createGain();BGM.master.gain.setValueAtTime(0,c.currentTime);BGM.master.gain.linearRampToValueAtTime(.75,c.currentTime+4);
+  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=6000;
   const verb=bgmVerb(c),wet=c.createGain();wet.gain.value=.45;
   BGM.bus=c.createGain();BGM.bus.gain.value=4;const comp=c.createDynamicsCompressor();comp.threshold.value=-20;comp.knee.value=12;comp.ratio.value=4;comp.attack.value=.01;comp.release.value=.4;BGM.bus.connect(lp);lp.connect(comp);lp.connect(verb).connect(wet).connect(comp);comp.connect(BGM.master);BGM.master.connect(c.destination);
   BGM.next=c.currentTime+.2;BGM.step=0;bgmTick();BGM.timer=setInterval(bgmTick,300)}catch(e){}}
@@ -798,8 +801,12 @@ async function thxNext(d){
   if(thxI<0)thxI=thxList.length-1;
   thxShow();
 }
-function thxClose(){clearTimeout(thxTimer);bgmStop();$('thx').hidden=true;document.title=thxTitle||document.title;document.body.classList.remove('thxOn');$('thxStage').innerHTML='';if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
-$('hThx').onclick=thxOpen;
+function thxClose(){if(THX_WIN){bgmStop();setTimeout(()=>window.close(),300);return}clearTimeout(thxTimer);bgmStop();$('thx').hidden=true;document.title=thxTitle||document.title;document.body.classList.remove('thxOn');$('thxStage').innerHTML='';if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+$('hThx').onclick=()=>{const w=window.open(location.pathname+'?thx=1','fgThx','width=1280,height=760');if(!w)thxOpen();else try{w.focus()}catch(e){}};
+function thxNeedTap(){const c=BGM.ctx;if(c&&c.state==='running'&&document.fullscreenElement)return;
+  if($('thxGo'))return;const b=document.createElement('button');b.id='thxGo';b.type='button';b.className='thx-go';b.textContent='▶ 點一下開始播放（音樂＋全螢幕）';
+  b.onclick=()=>{try{BGM.ctx&&BGM.ctx.resume()}catch(e){}try{const f=document.documentElement.requestFullscreen();f&&f.catch(()=>{})}catch(e){}b.remove()};
+  $('thx').appendChild(b)}
 $('thxX').onclick=thxClose;
 addEventListener('keydown',e=>{if($('thx').hidden)return;
   if(e.key==='Escape')thxClose();
@@ -834,6 +841,7 @@ addEventListener('claude:export',e=>e.detail.setRows('#tables',host?P.map((p,i)=
 if(host){try{shown=new Set(JSON.parse(ss.get('fg-shown')||'[]'))}catch(x){}}
 render();
 refresh();
+if(THX_WIN){if(host){thxOpen();setTimeout(thxNeedTap,600)}else document.body.innerHTML='<p style="padding:40px;font-size:20px">請從主持人畫面按「播放感謝輪播」開啟。</p>'}
 setInterval(()=>{if(!document.hidden)refresh()},4000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 }
