@@ -398,7 +398,7 @@ const QUESTIONS=[
   {t:'（範例題）今年最難忘的一件事是什麼？',type:'text',ph:'一句話就好'},
   {t:'（範例題）尾牙你最期待哪個環節？',type:'choice',opts:['美食','抽獎','表演','認識其他同事']},
   {t:'（範例題）用一個詞形容 2026 年的自己',type:'text',ph:'例如：充實'},
-  {t:'我想對大家說，我最感謝的人是…',type:'text',ph:'寫下名字，也可以說說為什麼'}
+  {t:'這一年走下來，總有人在你需要的時候拉了你一把。想對他說聲謝謝嗎？',thx:true,type:'text',ph:'寫下名字，也可以說說為什麼'}
 ];
 let ans={};
 const answered=()=>QUESTIONS.every((q,k)=>(ans[k]||'').trim());
@@ -767,10 +767,10 @@ function bgmStart(){try{
 function bgmStop(){if(!BGM.on)return;BGM.on=false;clearInterval(BGM.timer);const c=BGM.ctx,m=BGM.master;
   try{m.gain.cancelScheduledValues(c.currentTime);m.gain.setValueAtTime(m.gain.value,c.currentTime);m.gain.linearRampToValueAtTime(0,c.currentTime+2.5);setTimeout(()=>{try{m.disconnect()}catch(e){}},2800)}catch(e){}}
 // ----- 感謝輪播 -----
-const THX_Q=(QUESTIONS.find(q=>q.t.includes('感謝'))||{}).t;
+const THX_Q=(QUESTIONS.find(q=>q.thx)||{}).t;
 let thxTitle='',thxList=[],thxI=0,thxTimer=0,thxPaused=false;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
-const thxPick=a=>{if(!a)return'';const k=a[THX_Q]!=null?THX_Q:Object.keys(a).find(k=>k.includes('感謝'));return k?String(a[k]||'').trim():''};
+const thxPick=a=>{if(!a)return'';const k=a[THX_Q]!=null?THX_Q:Object.keys(a).find(k=>/感謝|謝謝/.test(k));return k?String(a[k]||'').trim():''};
 const thxCollect=list=>shuffle((list||[]).map(x=>({pid:x.pid,tx:thxPick(x.ans)})).filter(x=>x.tx));
 async function thxPull(){try{const r=await rpc('host',{pin});if(r.ok)applyHost(r.people)}catch(e){}return thxCollect(hostP)}
 async function thxOpen(){
