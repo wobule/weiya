@@ -369,10 +369,11 @@ const COL=[['#0e7c86','#dff2f3'],['#2f6fd0','#e4edfb'],['#5b4bc4','#ebe9fa'],['#
 const cv_=t=>`--c:${COL[t%COL.length][0]};--cs:${COL[t%COL.length][1]}`;
 const narrow=()=>matchMedia('(max-width:860px)').matches;
 // 晚上尾牙：0 = 主桌，1–5 號桌
-const CAP2=[10,10,10,9,9,9];
+const CAP2=[10,10,10,10,9,9];
 // 固定坐晚上主桌、不參加抽籤的人
-const FIX2=[{zh:'栗漢君',en:'Josh'}];
-const fixHTML=()=>FIX2.map(f=>`<div class="seat fix"><span>${esc(f.zh)}</span><small>${esc(f.en)}</small></div>`).join('');
+const FIX2={0:[{zh:'栗漢君',en:'Josh'}],1:[{zh:'Wilson',en:''}]};
+const fixOf=t=>FIX2[t]||[];
+const fixHTML=t=>fixOf(t).map(f=>`<div class="seat fix"><span>${esc(f.zh)}</span><small>${esc(f.en)}</small></div>`).join('');
 const COL2=[['#b07d0c','#fbf1d8'],['#d0583a','#fbe8e2'],['#2e8b57','#e2f2e8'],['#2f6fd0','#e4edfb'],['#a24bb0','#f4e6f6'],['#0e7c86','#dff2f3']];
 const cvE=t=>`--c:${COL2[t][0]};--cs:${COL2[t][1]}`;
 const ename=t=>t===0?'主桌':t+' 號桌';
@@ -453,7 +454,7 @@ function soloHTML(t,fresh){
   const sec=(title,map,tt,cap,ccv,cls,fx=0)=>{
     const ids=memM(map,tt),n=ids.length+fx,mates=ids.filter(i=>i!==me.pid);
     const seat=(i,k)=>`<div class="seat t${offIdx(P[i].off)}${i===me.pid?' me':''}${fresh?' new':''}" style="animation-delay:${fresh?k*60:0}ms"><span>${esc(P[i].zh)}${i===me.pid?'<em>你</em>':''}</span><small>${esc(P[i].en)}</small></div>`;
-    const seats=[me.pid,...mates].map(seat).join('')+(fx?fixHTML():'')+'<div class="seat wait"><span>？</span><small>尚未抽</small></div>'.repeat(Math.max(0,cap-n));
+    const seats=[me.pid,...mates].map(seat).join('')+(fx?fixHTML(t2):'')+'<div class="seat wait"><span>？</span><small>尚未抽</small></div>'.repeat(Math.max(0,cap-n));
     const dots=Array.from({length:cap},(_,k)=>`<i class="${k<n?'on':''}"></i>`).join('');
     return `<div class="sec ${cls}" style="${ccv}"><div class="sh"><h3>${title}</h3><div class="hc"><div class="dots">${dots}</div><span>已抽 ${n} / ${cap} 人</span></div></div><div class="seats">${seats}</div></div>`;
   };
@@ -462,13 +463,13 @@ function soloHTML(t,fresh){
 <div class="hx"><div class="hl">下午開會</div><div class="hn"><span class="num">${t+1}</span><b>${esc(tname(t))}</b></div></div>
 <div class="hx" style="${cvE(t2)}"><div class="hl">晚上尾牙</div><div class="hn">${t2===0?'<b class="big">主桌</b>':`<span class="num">${t2}</span><b>號桌</b>`}</div></div>
 <p class="hm">${msg}</p></div>
-<div class="side">${sec('下午開會・同組',T,t,DATA.caps[t],cv_(t),'pm')}${sec('晚上尾牙・同桌',T2,t2,CAP2[t2],cvE(t2),'eve',t2===0?FIX2.length:0)}<p class="note">同組、同桌的人抽完後，名字會即時出現在這裡。其他人在尾牙當天才會揭曉。</p></div>
+<div class="side">${sec('下午開會・同組',T,t,DATA.caps[t],cv_(t),'pm')}${sec('晚上尾牙・同桌',T2,t2,CAP2[t2],cvE(t2),'eve',fixOf(t2).length)}<p class="note">同組、同桌的人抽完後，名字會即時出現在這裡。其他人在尾牙當天才會揭曉。</p></div>
 <div class="plans"><div class="plan"><div class="sh"><h3>下午開會・<i>${t+1} 號桌</i></h3></div>${planSVG(t)}</div><div class="plan" style="${cvE(t2)}"><div class="sh"><h3>晚上尾牙・<i>${ename(t2)}</i></h3></div>${planEveSVG(t2)}</div></div>`;
 }
 function tableHTML(t,reveal,fresh,showWait,eve=false){
   const V=VIEW(eve),ids=memM(V.map,t),cap=V.caps[t];
   const empty=showWait&&!host?Math.max(0,cap-ids.length):0;
-  const body=reveal&&(ids.length||(eve&&t===0))?`<div class="seats">${ids.map((i,k)=>seatHTML(i,k,fresh,showWait)).join('')}${eve&&t===0?fixHTML():''}${'<div class="seat wait"><span>？</span><small>尚未抽</small></div>'.repeat(empty)}</div>`:`<div class="veil" style="--n:${cap}">${cap} 個座位・揭曉前保密</div>`;
+  const body=reveal&&(ids.length||(eve&&fixOf(t).length))?`<div class="seats">${ids.map((i,k)=>seatHTML(i,k,fresh,showWait)).join('')}${eve?fixHTML(t):''}${'<div class="seat wait"><span>？</span><small>尚未抽</small></div>'.repeat(empty)}</div>`:`<div class="veil" style="--n:${cap}">${cap} 個座位・揭曉前保密</div>`;
   const dc={};ids.forEach(i=>{const d=DEP[i];if(d)dc[d]=(dc[d]||0)+1});
   const bal=reveal&&host?`<div class="bal">${OFFS.map(o=>`${esc(o)} ${ids.filter(i=>P[i].off===o).length}`).join('　')}${Object.keys(dc).length?'・'+Object.entries(dc).map(([d,n])=>`${esc(d)}${n}`).join(' '):''}</div>`:'';
   return `<h3>${V.head(t)}</h3>${bal}${body}`;
@@ -711,7 +712,7 @@ function tick(){
   for(const p of parts){p.vy+=.3;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.w/5,p.w,p.w/2.5);cx.restore()}
   raf=parts.length?requestAnimationFrame(tick):(cx.clearRect(0,0,cv.width,cv.height),0);
 }
-function resultText(){return '【下午開會】\n'+DATA.caps.map((c,t)=>`${t+1} ${tname(t)}：${mem(t).map(i=>`${P[i].zh}（${P[i].off}）`).join('、')}`).join('\n')+'\n\n【晚上尾牙】\n'+CAP2.map((c,t)=>`${ename(t)}：${memM(T2,t).map(i=>`${P[i].zh}（${P[i].off}）`).concat(t===0?FIX2.map(f=>f.zh):[]).join('、')}`).join('\n')}
+function resultText(){return '【下午開會】\n'+DATA.caps.map((c,t)=>`${t+1} ${tname(t)}：${mem(t).map(i=>`${P[i].zh}（${P[i].off}）`).join('、')}`).join('\n')+'\n\n【晚上尾牙】\n'+CAP2.map((c,t)=>`${ename(t)}：${memM(T2,t).map(i=>`${P[i].zh}（${P[i].off}）`).concat(fixOf(t).map(f=>f.zh)).join('、')}`).join('\n')}
 
 $('q').addEventListener('input',()=>{if(sel!=null){sel=null;renderWho()}search()});
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=$('sug').querySelector('button');if(b)choose(b.dataset.i)}});
