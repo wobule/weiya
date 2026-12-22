@@ -510,11 +510,12 @@ const narrow=()=>matchMedia('(max-width:860px)').matches;
 // 晚上尾牙：0 = 主桌，1–5 號桌
 const CAP2=[10,10,10,10,10,9];
 // 固定坐晚上主桌、不參加抽籤的人
+const FIX_OFF='台北';
 const FIX2={0:[{zh:'栗漢君',en:'Josh Li'}],1:[{zh:'陳威丞',en:'Wilson Chen'}],3:[{zh:'何純婷',en:'Charlene Ho'}]};
 // 下午擔任工作人員、不參加抽籤的人（名單索引）
 const STAFF=new Set([16]);
 const fixOf=t=>FIX2[t]||[];
-const fixHTML=t=>fixOf(t).map(f=>`<div class="seat fix"><span>${esc(f.zh)}</span><small>${esc(f.en)}</small></div>`).join('');
+const fixHTML=t=>fixOf(t).map(f=>`<div class="seat t${offIdx(FIX_OFF)}"><span>${esc(f.zh)}</span><small>${esc(f.en)}</small></div>`).join('');
 const COL2=[['#b23a63','#fbe3ea'],['#d0583a','#fbe8e2'],['#2e8b57','#e2f2e8'],['#2f6fd0','#e4edfb'],['#a24bb0','#f4e6f6'],['#0e7c86','#dff2f3']];
 const cvE=t=>`--c:${COL2[t][0]};--cs:${COL2[t][1]}`;
 const ename=t=>t===0?'主桌':t+' 號桌';
@@ -612,8 +613,8 @@ function soloHTML(t,fresh){
 function tableHTML(t,reveal,fresh,showWait,eve=false){
   const V=VIEW(eve),ids=memM(V.map,t),cap=V.caps[t];
   const empty=showWait&&!host?Math.max(0,cap-ids.length):0;
-  const body=reveal&&(ids.length||(eve&&fixOf(t).length))?`<div class="seats">${ids.map((i,k)=>seatHTML(i,k,fresh,showWait)).join('')}${eve?fixHTML(t):''}${'<div class="seat wait"><span>？</span><small>尚未抽</small></div>'.repeat(empty)}</div>`:`<div class="veil" style="--n:${cap}">${cap} 個座位・揭曉前保密</div>`;
-  const bal=reveal&&host?`<div class="bal">${OFFS.map(o=>`${esc(o)} ${ids.filter(i=>P[i].off===o).length}`).join('　')}</div>`:'';
+  const body=reveal&&(ids.length||(eve&&fixOf(t).length))?`<div class="seats">${eve?fixHTML(t):''}${ids.map((i,k)=>seatHTML(i,k,fresh,showWait)).join('')}${'<div class="seat wait"><span>？</span><small>尚未抽</small></div>'.repeat(empty)}</div>`:`<div class="veil" style="--n:${cap}">${cap} 個座位・揭曉前保密</div>`;
+  const bal=reveal&&host?`<div class="bal">${OFFS.map(o=>`${esc(o)} ${ids.filter(i=>P[i].off===o).length+(eve&&o===FIX_OFF?fixOf(t).length:0)}`).join('　')}</div>`:'';
   return `<h3>${V.head(t)}</h3>${bal}${body}`;
 }
 function qHTML(){
@@ -856,7 +857,7 @@ function tick(){
   for(const p of parts){p.vy+=.3;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.w/5,p.w,p.w/2.5);cx.restore()}
   raf=parts.length?requestAnimationFrame(tick):(cx.clearRect(0,0,cv.width,cv.height),0);
 }
-function resultText(){return '【下午開會】\n'+DATA.caps.map((c,t)=>`${t+1} ${tname(t)}：${mem(t).map(i=>`${P[i].zh}（${P[i].off}）`).join('、')}`).join('\n')+'\n\n【晚上尾牙】\n'+CAP2.map((c,t)=>`${ename(t)}：${memM(T2,t).map(i=>`${P[i].zh}（${P[i].off}）`).concat(fixOf(t).map(f=>f.zh)).join('、')}`).join('\n')}
+function resultText(){return '【下午開會】\n'+DATA.caps.map((c,t)=>`${t+1} ${tname(t)}：${mem(t).map(i=>`${P[i].zh}（${P[i].off}）`).join('、')}`).join('\n')+'\n\n【晚上尾牙】\n'+CAP2.map((c,t)=>`${ename(t)}：${memM(T2,t).map(i=>`${P[i].zh}（${P[i].off}）`).concat(fixOf(t).map(f=>`${f.zh}（${FIX_OFF}）`)).join('、')}`).join('\n')}
 
 $('q').addEventListener('input',()=>{if(sel!=null){sel=null;renderWho()}search()});
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=$('sug').querySelector('button');if(b)choose(b.dataset.i)}});
