@@ -248,11 +248,13 @@ dialog{border:0;border-radius:16px;padding:22px;width:min(400px,92vw);background
 body.thxOn{overflow:hidden}
 body.thxOn>header,body.thxOn>main,body.thxOn>footer{visibility:hidden}
 .thx-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.thx-bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.32;animation:drift 38s ease-in-out infinite alternate}
+.thx-bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.4;animation:drift 28s ease-in-out infinite alternate}
 .thx-bg i:nth-child(1){width:46vw;height:46vw;left:-10vw;top:-12vw;background:#2f6fd0}
 .thx-bg i:nth-child(2){width:38vw;height:38vw;right:-8vw;bottom:-10vw;background:#a24bb0;animation-duration:46s}
 .thx-bg i:nth-child(3){width:30vw;height:30vw;left:40vw;top:50vh;background:#0e7c86;animation-duration:54s}
-@keyframes drift{to{transform:translate(6vw,-4vh) scale(1.15)}}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(12vw,-8vh) scale(1.25)}100%{transform:translate(-6vw,6vh) scale(1.1)}}
+.thx-bg::after{content:'';position:absolute;inset:-50%;pointer-events:none;background:linear-gradient(115deg,transparent 40%,#ffffff14 47%,#ffffff26 50%,#ffffff14 53%,transparent 60%);animation:sheen 16s ease-in-out infinite}
+@keyframes sheen{0%{transform:translateX(-35%)}100%{transform:translateX(35%)}}
 .thx-top{position:relative;padding:5vh 6vw 0;font-size:clamp(14px,1.4vw,20px);letter-spacing:.35em;opacity:.65}
 .thx-stage{position:relative}
 .slide{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:0 10vw;opacity:0;transform:translateY(18px) scale(.985);filter:blur(6px);transition:opacity 2.2s ease,transform 2.8s ease,filter 2.2s ease}
@@ -265,7 +267,7 @@ body.thxOn>header,body.thxOn>main,body.thxOn>footer{visibility:hidden}
 .thx-foot{position:relative;padding:0 6vw 4vh;font-size:14px;opacity:.45;text-align:right}
 .thx-x{position:absolute;top:2vh;right:2vw;background:transparent!important;border:0!important;box-shadow:none!important;color:#fff;opacity:.15;font-size:22px;cursor:pointer}
 .thx-x:hover{opacity:.8}
-@media(prefers-reduced-motion:reduce){.slide{transition:opacity 1.2s}.thx-bg i{animation:none}}
+@media(prefers-reduced-motion:reduce){.slide{transition:opacity 1.2s}.thx-bg i,.thx-bg::after{animation:none}}
 .fullHead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .fullBtns{display:flex;gap:8px}.fullBtns button{background:var(--panel);border:1px solid var(--line)}.fullBtns button.pri{background:var(--navy2);color:#fff;border-color:var(--navy2)}
 #fullGrid{display:block}
@@ -346,7 +348,7 @@ dialog input{width:100%;min-height:48px;border:1.5px solid var(--line);border-ra
   <input id="pinIn" inputmode="numeric" autocomplete="off" maxlength="12">
   <div class="row"><button type="button" id="pinNo">取消</button><button type="submit" class="pri">進入</button></div>
 </form></dialog>
-<div id="thx" class="thx" hidden><div class="thx-bg"><i></i><i></i><i></i></div><div class="thx-top">2026 尾牙・想感謝的人</div><div class="thx-stage" id="thxStage"></div><div class="thx-foot"><span id="thxN"></span></div><button id="thxX" class="thx-x" type="button" aria-label="結束輪播">✕</button></div>
+<div id="thx" class="thx" hidden><div class="thx-bg"><i></i><i></i><i></i></div><div class="thx-top">2026 尾牙・我想感謝的…</div><div class="thx-stage" id="thxStage"></div><div class="thx-foot"><span id="thxN"></span></div><button id="thxX" class="thx-x" type="button" aria-label="結束輪播">✕</button></div>
 <canvas id="fx"></canvas>
 <div id="toast" role="status"></div>
 
@@ -746,7 +748,7 @@ const thxPick=a=>{if(!a)return'';const k=a[THX_Q]!=null?THX_Q:Object.keys(a).fin
 const thxCollect=list=>shuffle((list||[]).map(x=>({pid:x.pid,tx:thxPick(x.ans)})).filter(x=>x.tx));
 async function thxPull(){try{const r=await rpc('host',{pin});if(r.ok)applyHost(r.people)}catch(e){}return thxCollect(hostP)}
 async function thxOpen(){
-  $('thx').hidden=false;thxPaused=false;thxTitle=document.title;document.title='想感謝的人';document.body.classList.add('thxOn');$('thxStage').innerHTML='';$('thxN').textContent='';
+  $('thx').hidden=false;thxPaused=false;thxTitle=document.title;document.title='我想感謝的…';document.body.classList.add('thxOn');$('thxStage').innerHTML='';$('thxN').textContent='';
   try{const f=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();f&&f.catch(()=>{})}catch(e){}
   thxList=await thxPull();thxI=0;
   if(!thxList.length){$('thxStage').innerHTML='<div class="slide in"><div class="tx" style="font-size:clamp(22px,3vw,40px)">還沒有人填寫「想感謝的人」</div></div>';return}
