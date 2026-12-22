@@ -113,7 +113,7 @@ label{font-size:13px;color:var(--mute)}
 @keyframes land{0%{transform:scale(.96)}35%{transform:scale(1.04);box-shadow:0 0 0 10px #0b578126}100%{transform:none}}
 
 .bar{display:flex;align-items:center;gap:14px;margin-bottom:12px;flex-wrap:wrap}
-.live .lbl,#liveN,.live .track{display:none}
+div.bar{display:none}
 .live{flex:1;display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
 .live .lbl{font-size:13px;color:var(--mute);white-space:nowrap}
 .live b{font-size:18px;white-space:nowrap;width:5.5ch;text-align:end}
@@ -269,14 +269,18 @@ body.thxOn>header,body.thxOn>main,body.thxOn>footer{visibility:hidden}
 .fullBtns{display:flex;gap:8px}.fullBtns button{background:var(--panel);border:1px solid var(--line)}.fullBtns button.pri{background:var(--navy2);color:#fff;border-color:var(--navy2)}
 #fullGrid{display:block}
 body.hosting #tables{display:block}
-.hgrid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,3fr);gap:16px}
+.hgrid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,3fr);gap:28px}
+.hgrid>section+section{position:relative}
+.hgrid>section+section::before{content:'';position:absolute;left:-15px;top:0;bottom:0;border-left:2px dashed #b9c6d3}
+.hsec{display:inline-block;padding:3px 12px;border-radius:999px;color:#fff!important;background:#0b5781}
+.hgrid>section+section .hsec{background:#a04b8f}
 .hsec{margin:0 0 6px;font-size:14px;font-weight:700;color:var(--mute);letter-spacing:.05em}
 .tgrid{display:grid;gap:8px}
 .tgrid.pm{grid-template-columns:repeat(4,minmax(0,1fr))}
 .tgrid.eve{grid-template-columns:repeat(3,minmax(0,1fr))}
 .hgrid .tb{padding:8px 10px}
 .hgrid .bal{height:30px;font-size:11px}
-@media(max-width:1100px){.hgrid{grid-template-columns:minmax(0,1fr)}.tgrid.pm,.tgrid.eve{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1100px){.hgrid>section+section::before{left:0;right:0;top:-15px;bottom:auto;border-left:0;border-top:2px dashed #b9c6d3}.hgrid{grid-template-columns:minmax(0,1fr)}.tgrid.pm,.tgrid.eve{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .thxBtn{background:linear-gradient(100deg,#0b5781,#5b4bc4)!important;color:#fff!important;border:0!important}
 
 @media print{body>*:not(#full){display:none!important}#full{position:static;width:auto;max-height:none;overflow:visible;padding:0}.fullBtns,#full .note,.undo{display:none!important}#fullGrid .tgrid{grid-template-columns:repeat(2,1fr)}.hgrid{grid-template-columns:1fr}#fullGrid .tb{break-inside:avoid}}
@@ -367,7 +371,7 @@ const narrow=()=>matchMedia('(max-width:860px)').matches;
 // 晚上尾牙：0 = 主桌，1–5 號桌
 const CAP2=[10,10,10,9,9,9];
 // 固定坐晚上主桌、不參加抽籤的人
-const FIX2=[{zh:'Josh',en:'主桌'}];
+const FIX2=[{zh:'栗漢君',en:'Josh'}];
 const fixHTML=()=>FIX2.map(f=>`<div class="seat fix"><span>${esc(f.zh)}</span><small>${esc(f.en)}</small></div>`).join('');
 const COL2=[['#b07d0c','#fbf1d8'],['#d0583a','#fbe8e2'],['#2e8b57','#e2f2e8'],['#2f6fd0','#e4edfb'],['#a24bb0','#f4e6f6'],['#0e7c86','#dff2f3']];
 const cvE=t=>`--c:${COL2[t][0]};--cs:${COL2[t][1]}`;
@@ -387,7 +391,7 @@ const QUESTIONS=[
   {t:'（範例題）今年最難忘的一件事是什麼？',type:'text',ph:'一句話就好'},
   {t:'（範例題）尾牙你最期待哪個環節？',type:'choice',opts:['美食','抽獎','表演','認識其他同事']},
   {t:'（範例題）用一個詞形容 2026 年的自己',type:'text',ph:'例如：充實'},
-  {t:'你想感謝的人？',type:'text',ph:'寫下名字，也可以說說為什麼'}
+  {t:'我想對大家說，我最感謝的人是…',type:'text',ph:'寫下名字，也可以說說為什麼'}
 ];
 let ans={};
 const answered=()=>QUESTIONS.every((q,k)=>(ans[k]||'').trim());
@@ -734,7 +738,8 @@ $('hFull').onclick=openFull;
 const THX_Q=(QUESTIONS.find(q=>q.t.includes('感謝'))||{}).t;
 let thxTitle='',thxList=[],thxI=0,thxTimer=0,thxPaused=false;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
-const thxCollect=list=>shuffle((list||[]).filter(x=>x.ans&&String(x.ans[THX_Q]||'').trim()).map(x=>({pid:x.pid,tx:String(x.ans[THX_Q]).trim()})));
+const thxPick=a=>{if(!a)return'';const k=a[THX_Q]!=null?THX_Q:Object.keys(a).find(k=>k.includes('感謝'));return k?String(a[k]||'').trim():''};
+const thxCollect=list=>shuffle((list||[]).map(x=>({pid:x.pid,tx:thxPick(x.ans)})).filter(x=>x.tx));
 async function thxPull(){try{const r=await rpc('host',{pin});if(r.ok)applyHost(r.people)}catch(e){}return thxCollect(hostP)}
 async function thxOpen(){
   $('thx').hidden=false;thxPaused=false;thxTitle=document.title;document.title='想感謝的人';document.body.classList.add('thxOn');$('thxStage').innerHTML='';$('thxN').textContent='';
