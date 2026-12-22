@@ -241,11 +241,42 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;align-items:cen
 footer button{background:none;color:var(--mute);font-weight:500;min-height:36px;padding:0 6px;text-decoration:underline}
 dialog{border:0;border-radius:16px;padding:22px;width:min(400px,92vw);background:var(--panel);color:var(--ink)}
 #full{width:min(1500px,97vw);max-height:96vh;overflow:auto}
+.thx{position:fixed;inset:0;z-index:70;background:radial-gradient(ellipse at 30% 20%,#173a5e 0%,#0b1d33 55%,#070f1c 100%);color:#fff;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto}
+.thx[hidden]{display:none}
+.thx-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.thx-bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.32;animation:drift 38s ease-in-out infinite alternate}
+.thx-bg i:nth-child(1){width:46vw;height:46vw;left:-10vw;top:-12vw;background:#2f6fd0}
+.thx-bg i:nth-child(2){width:38vw;height:38vw;right:-8vw;bottom:-10vw;background:#a24bb0;animation-duration:46s}
+.thx-bg i:nth-child(3){width:30vw;height:30vw;left:40vw;top:50vh;background:#0e7c86;animation-duration:54s}
+@keyframes drift{to{transform:translate(6vw,-4vh) scale(1.15)}}
+.thx-top{position:relative;padding:5vh 6vw 0;font-size:clamp(14px,1.4vw,20px);letter-spacing:.35em;opacity:.65}
+.thx-stage{position:relative}
+.slide{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:0 10vw;opacity:0;transform:translateY(18px) scale(.985);filter:blur(6px);transition:opacity 2.2s ease,transform 2.8s ease,filter 2.2s ease}
+.slide.in{opacity:1;transform:none;filter:none}
+.slide.out{opacity:0;transform:translateY(-14px) scale(1.01);filter:blur(4px)}
+.slide .q{font-family:Georgia,'Times New Roman',serif;font-size:clamp(90px,11vw,170px);line-height:.9;height:.55em;opacity:.22}
+.slide .tx{font-size:clamp(28px,4.2vw,64px);font-weight:700;line-height:1.5;max-width:22em;text-wrap:balance}
+.slide .by{margin-top:5vh;font-size:clamp(16px,1.8vw,26px);opacity:.82;letter-spacing:.06em}
+.slide .by::before{content:'';display:inline-block;width:2.4em;height:1px;background:currentColor;vertical-align:middle;margin-right:.8em;opacity:.6}
+.thx-foot{position:relative;padding:0 6vw 4vh;font-size:14px;opacity:.45;text-align:right}
+.thx-x{position:absolute;top:2vh;right:2vw;background:transparent!important;border:0!important;box-shadow:none!important;color:#fff;opacity:.15;font-size:22px;cursor:pointer}
+.thx-x:hover{opacity:.8}
+@media(prefers-reduced-motion:reduce){.slide{transition:opacity 1.2s}.thx-bg i{animation:none}}
 .fullHead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .fullBtns{display:flex;gap:8px}.fullBtns button{background:var(--panel);border:1px solid var(--line)}.fullBtns button.pri{background:var(--navy2);color:#fff;border-color:var(--navy2)}
-#fullGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-@media(max-width:900px){#fullGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media print{body>*:not(#full){display:none!important}#full{position:static;width:auto;max-height:none;overflow:visible;padding:0}.fullBtns,#full .note,.undo{display:none!important}#fullGrid{grid-template-columns:repeat(2,1fr)}#fullGrid .tb{break-inside:avoid}}
+#fullGrid{display:block}
+body.hosting #tables{display:block}
+.hgrid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,3fr);gap:16px}
+.hsec{margin:0 0 6px;font-size:14px;font-weight:700;color:var(--mute);letter-spacing:.05em}
+.tgrid{display:grid;gap:8px}
+.tgrid.pm{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tgrid.eve{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hgrid .tb{padding:8px 10px}
+.hgrid .bal{height:30px;font-size:11px}
+@media(max-width:1100px){.hgrid{grid-template-columns:minmax(0,1fr)}.tgrid.pm,.tgrid.eve{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.thxBtn{background:linear-gradient(100deg,#0b5781,#5b4bc4)!important;color:#fff!important;border:0!important}
+
+@media print{body>*:not(#full){display:none!important}#full{position:static;width:auto;max-height:none;overflow:visible;padding:0}.fullBtns,#full .note,.undo{display:none!important}#fullGrid .tgrid{grid-template-columns:repeat(2,1fr)}.hgrid{grid-template-columns:1fr}#fullGrid .tb{break-inside:avoid}}
 dialog::backdrop{background:#0c22314d}
 dialog input{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:10px;padding:0 14px;background:var(--bg);font-size:20px;letter-spacing:.3em;margin:6px 0 14px}
 .row{display:flex;gap:8px;justify-content:flex-end}
@@ -286,7 +317,7 @@ dialog input{width:100%;min-height:48px;border:1.5px solid var(--line);border-ra
     <div class="bar"><div class="live" aria-live="polite"><span class="lbl">抽籤進度</span><b class="num" id="liveN">0 / 56</b><div class="track"><i id="liveBar"></i></div><span class="note" id="liveRecent">連線中…</span></div></div>
     <div id="tables"></div>
     <div class="host" id="hostBar" hidden>
-      <button id="hView" type="button">切換到晚上座位</button>
+      <button id="hThx" type="button" class="thxBtn">播放感謝輪播</button>
       <button id="hFull" type="button">預覽完整名單</button>
       <button id="hReset" type="button" class="danger">重置全部抽籤</button>
       <button id="hExit" type="button">離開主持人模式</button>
@@ -307,6 +338,7 @@ dialog input{width:100%;min-height:48px;border:1.5px solid var(--line);border-ra
   <input id="pinIn" inputmode="numeric" autocomplete="off" maxlength="12">
   <div class="row"><button type="button" id="pinNo">取消</button><button type="submit" class="pri">進入</button></div>
 </form></dialog>
+<div id="thx" class="thx" hidden><div class="thx-bg"><i></i><i></i><i></i></div><div class="thx-top">2026 尾牙・想感謝的人</div><div class="thx-stage" id="thxStage"></div><div class="thx-foot"><span id="thxN"></span></div><button id="thxX" class="thx-x" type="button" aria-label="結束輪播">✕</button></div>
 <canvas id="fx"></canvas>
 <div id="toast" role="status"></div>
 
@@ -337,8 +369,7 @@ const fixHTML=()=>FIX2.map(f=>`<div class="seat fix"><span>${esc(f.zh)}</span><s
 const COL2=[['#b07d0c','#fbf1d8'],['#d0583a','#fbe8e2'],['#2e8b57','#e2f2e8'],['#2f6fd0','#e4edfb'],['#a24bb0','#f4e6f6'],['#0e7c86','#dff2f3']];
 const cvE=t=>`--c:${COL2[t][0]};--cs:${COL2[t][1]}`;
 const ename=t=>t===0?'主桌':t+' 號桌';
-let hostEve=false;
-const VW=()=>host&&hostEve
+const VIEW=eve=>eve
   ?{caps:CAP2,map:T2,cv:cvE,head:t=>t===0?'主桌':`<span class="num">${t}</span>號桌`}
   :{caps:DATA.caps,map:T,cv:cv_,head:t=>`<span class="num">${t+1}</span>${esc(tname(t))}`};
 
@@ -427,10 +458,10 @@ function soloHTML(t,fresh){
 <div class="side">${sec('下午開會・同組',T,t,DATA.caps[t],cv_(t),'pm')}${sec('晚上尾牙・同桌',T2,t2,CAP2[t2],cvE(t2),'eve',t2===0?FIX2.length:0)}<p class="note">同組、同桌的人抽完後，名字會即時出現在這裡。其他人在尾牙當天才會揭曉。</p></div>
 <div class="plans"><div class="plan"><div class="sh"><h3>下午開會・<i>${t+1} 號桌</i></h3></div>${planSVG(t)}</div><div class="plan" style="${cvE(t2)}"><div class="sh"><h3>晚上尾牙・<i>${ename(t2)}</i></h3></div>${planEveSVG(t2)}</div></div>`;
 }
-function tableHTML(t,reveal,fresh,showWait){
-  const V=VW(),ids=memM(V.map,t),cap=V.caps[t];
+function tableHTML(t,reveal,fresh,showWait,eve=false){
+  const V=VIEW(eve),ids=memM(V.map,t),cap=V.caps[t];
   const empty=showWait&&!host?Math.max(0,cap-ids.length):0;
-  const body=reveal&&(ids.length||(host&&hostEve&&t===0))?`<div class="seats">${ids.map((i,k)=>seatHTML(i,k,fresh,showWait)).join('')}${host&&hostEve&&t===0?fixHTML():''}${'<div class="seat wait"><span>？</span><small>尚未抽</small></div>'.repeat(empty)}</div>`:`<div class="veil" style="--n:${cap}">${cap} 個座位・揭曉前保密</div>`;
+  const body=reveal&&(ids.length||(eve&&t===0))?`<div class="seats">${ids.map((i,k)=>seatHTML(i,k,fresh,showWait)).join('')}${eve&&t===0?fixHTML():''}${'<div class="seat wait"><span>？</span><small>尚未抽</small></div>'.repeat(empty)}</div>`:`<div class="veil" style="--n:${cap}">${cap} 個座位・揭曉前保密</div>`;
   const dc={};ids.forEach(i=>{const d=DEP[i];if(d)dc[d]=(dc[d]||0)+1});
   const bal=reveal&&host?`<div class="bal">${OFFS.map(o=>`${esc(o)} ${ids.filter(i=>P[i].off===o).length}`).join('　')}${Object.keys(dc).length?'・'+Object.entries(dc).map(([d,n])=>`${esc(d)}${n}`).join(' '):''}</div>`:'';
   return `<h3>${V.head(t)}</h3>${bal}${body}`;
@@ -457,8 +488,8 @@ function syncQ(){
   $('qFoot').textContent=ok&&!busy&&answered()?'準備好了嗎？':'';
 }
 function fitRows(grid,avail,scope){
-  const V=VW(),cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length||4,rows=Math.ceil(V.caps.length/cols);
-  const cardH=(avail-(rows-1)*10)/rows,cap=Math.max(...V.caps);
+  const rows=innerWidth>=1100?2:4,cap=Math.max(...DATA.caps,...CAP2);
+  const cardH=(avail-26-(rows-1)*8)/rows;
   const row=Math.floor((cardH-23-34-40-(cap-1)*4)/cap);
   scope.style.setProperty('--row',Math.max(14,Math.min(25,row))+'px');
 }
@@ -483,8 +514,7 @@ function renderTables(){
     if(box.dataset.sig!=='Q'){box.innerHTML=qHTML();box.dataset.sig='Q';bindQ()}
     syncQ();return;
   }
-  const V=VW();
-  const html=V.caps.map((c,t)=>`<article class="tb" id="tb${t}" style="${V.cv(t)}">${tableHTML(t,true,false,false)}</article>`).join('');
+  const html=bothHTML(false);
   if(box.dataset.sig!==html){box.innerHTML=html;box.dataset.sig=html}
 }
 function renderLive(){
@@ -497,7 +527,7 @@ function renderLive(){
 function renderConsole(){
   document.body.classList.toggle('done',!host&&!!me&&!busy);document.body.classList.toggle('hosting',host);
   $('console').hidden=host;$('hostBar').hidden=!host;
-  $('sub').textContent=host?`主持人模式：${hostEve?'晚上尾牙座位':'下午開會分組'}完整名單，請勿投影。`:(me?'下午開會和晚上尾牙的座位都抽好了，先認識一下夥伴吧。':'輸入你的名字，一次抽出下午開會的分組和晚上尾牙的座位。');
+  $('sub').textContent=host?'主持人模式：下午分組與晚上座位完整名單，請勿投影。':(me?'下午開會和晚上尾牙的座位都抽好了，先認識一下夥伴吧。':'輸入你的名字，一次抽出下午開會的分組和晚上尾牙的座位。');
   $('hostBtn').hidden=host;
   if(host)return;
   const done=!!me;
@@ -598,8 +628,12 @@ function applyHost(list){
   list.forEach(x=>{T[x.pid]=x.t;T2[x.pid]=x.t2;if(x.drawn)drawn.add(x.pid)});
   order=list.filter(x=>x.drawn).sort((a,b)=>a.at<b.at?-1:1).map(x=>x.pid);
 }
+function bothHTML(showWait){
+  const g=eve=>{const V=VIEW(eve);return V.caps.map((c,t)=>`<article class="tb" style="${V.cv(t)}">${tableHTML(t,true,false,showWait,eve)}</article>`).join('')};
+  return `<div class="hgrid"><section><h4 class="hsec">下午開會・分組</h4><div class="tgrid pm">${g(false)}</div></section><section><h4 class="hsec">晚上尾牙・座位</h4><div class="tgrid eve">${g(true)}</div></section></div>`;
+}
 function fullHTML(){
-  const V=VW();return V.caps.map((c,t)=>`<article class="tb" style="${V.cv(t)}">${tableHTML(t,true,false,true)}</article>`).join('');
+  return bothHTML(true);
 }
 function openFull(){
   const h=host;host=true;$('fullGrid').innerHTML=fullHTML();host=h;
@@ -687,7 +721,44 @@ $('pinForm').addEventListener('submit',async e=>{
 });
 
 $('hFull').onclick=openFull;
-$('hView').onclick=()=>{hostEve=!hostEve;$('hView').textContent=hostEve?'切換到下午分組':'切換到晚上座位';$('tables').dataset.sig='';renderConsole();renderTables();fitHost()};
+// ----- 感謝輪播 -----
+const THX_Q=(QUESTIONS.find(q=>q.t.includes('感謝'))||{}).t;
+let thxList=[],thxI=0,thxTimer=0,thxPaused=false;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const thxCollect=list=>shuffle((list||[]).filter(x=>x.ans&&String(x.ans[THX_Q]||'').trim()).map(x=>({pid:x.pid,tx:String(x.ans[THX_Q]).trim()})));
+async function thxPull(){try{const r=await rpc('host',{pin});if(r.ok)applyHost(r.people)}catch(e){}return thxCollect(hostP)}
+async function thxOpen(){
+  $('thx').hidden=false;thxPaused=false;$('thxStage').innerHTML='';$('thxN').textContent='';
+  try{const f=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();f&&f.catch(()=>{})}catch(e){}
+  thxList=await thxPull();thxI=0;
+  if(!thxList.length){$('thxStage').innerHTML='<div class="slide in"><div class="tx" style="font-size:clamp(22px,3vw,40px)">還沒有人填寫「想感謝的人」</div></div>';return}
+  thxShow();
+}
+function thxShow(){
+  const it=thxList[thxI],p=P[it.pid],st=$('thxStage');
+  st.querySelectorAll('.slide').forEach(e=>{e.classList.remove('in');e.classList.add('out');setTimeout(()=>e.remove(),2800)});
+  const d=document.createElement('div');d.className='slide';
+  d.innerHTML=`<div class="q">“</div><div class="tx">${esc(it.tx)}</div><div class="by">${esc(p.zh)}　${esc(p.en)}</div>`;
+  st.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('in')));
+  $('thxN').textContent=`${thxI+1} / ${thxList.length}${thxPaused?'・暫停':''}`;
+  clearTimeout(thxTimer);if(!thxPaused)thxTimer=setTimeout(()=>thxNext(1),9000);
+}
+async function thxNext(d){
+  if($('thx').hidden||!thxList.length)return;
+  thxI+=d;
+  if(thxI>=thxList.length){const n=await thxPull();if(n.length)thxList=n;thxI=0}
+  if(thxI<0)thxI=thxList.length-1;
+  thxShow();
+}
+function thxClose(){clearTimeout(thxTimer);$('thx').hidden=true;$('thxStage').innerHTML='';if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+$('hThx').onclick=thxOpen;
+$('thxX').onclick=thxClose;
+addEventListener('keydown',e=>{if($('thx').hidden)return;
+  if(e.key==='Escape')thxClose();
+  else if(e.key==='ArrowRight'||e.key==='PageDown')thxNext(1);
+  else if(e.key==='ArrowLeft'||e.key==='PageUp')thxNext(-1);
+  else if(e.key===' '){e.preventDefault();thxPaused=!thxPaused;if(thxPaused){clearTimeout(thxTimer);$('thxN').textContent=`${thxI+1} / ${thxList.length}・暫停`}else thxNext(1)}});
+
 $('fClose').onclick=()=>$('full').close();
 $('fPrint').onclick=()=>print();
 $('uGo').onclick=undo;
