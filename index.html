@@ -99,7 +99,7 @@ label{font-size:13px;color:var(--mute)}
 @keyframes roll{0%{transform:translateY(-35%);opacity:.25}}
 .reel.land{animation:land .9s ease}
 #reel,#rule{display:none}
-.drawfx{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:6px;color:#fff;background:radial-gradient(circle at 50% 35%,#1f6aa3,#0a2540 75%);transition:opacity .45s;opacity:0;pointer-events:none;text-align:center;padding:16px}
+.drawfx{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:6px;color:#fff;background:radial-gradient(circle at 50% 30%,#7cc0f2 0%,#3f8fd6 45%,#2364a8 100%);transition:opacity .45s;opacity:0;pointer-events:none;text-align:center;padding:16px}
 .drawfx .dpair{display:flex;gap:clamp(14px,4vw,48px);margin-top:14px}
 .drawfx .dcol{background:var(--rc,#2f6fd0);border-radius:28px;padding:18px clamp(18px,4vw,56px) 22px;min-width:clamp(140px,26vw,320px);transition:background-color .2s;box-shadow:0 24px 60px -24px #000c}
 .drawfx .dl{font-size:clamp(16px,2vw,22px);font-weight:700;opacity:.92}
@@ -113,6 +113,7 @@ label{font-size:13px;color:var(--mute)}
 @keyframes land{0%{transform:scale(.96)}35%{transform:scale(1.04);box-shadow:0 0 0 10px #0b578126}100%{transform:none}}
 
 .bar{display:flex;align-items:center;gap:14px;margin-bottom:12px;flex-wrap:wrap}
+.live .lbl,#liveN,.live .track{display:none}
 .live{flex:1;display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
 .live .lbl{font-size:13px;color:var(--mute);white-space:nowrap}
 .live b{font-size:18px;white-space:nowrap;width:5.5ch;text-align:end}
@@ -241,8 +242,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;align-items:cen
 footer button{background:none;color:var(--mute);font-weight:500;min-height:36px;padding:0 6px;text-decoration:underline}
 dialog{border:0;border-radius:16px;padding:22px;width:min(400px,92vw);background:var(--panel);color:var(--ink)}
 #full{width:min(1500px,97vw);max-height:96vh;overflow:auto}
-.thx{position:fixed;inset:0;z-index:70;background:radial-gradient(ellipse at 30% 20%,#173a5e 0%,#0b1d33 55%,#070f1c 100%);color:#fff;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto}
+.thx{position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse at 30% 20%,#173a5e 0%,#0b1d33 55%,#070f1c 100%);color:#fff;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto}
 .thx[hidden]{display:none}
+body.thxOn{overflow:hidden}
+body.thxOn>header,body.thxOn>main,body.thxOn>footer{visibility:hidden}
 .thx-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .thx-bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.32;animation:drift 38s ease-in-out infinite alternate}
 .thx-bg i:nth-child(1){width:46vw;height:46vw;left:-10vw;top:-12vw;background:#2f6fd0}
@@ -585,10 +588,16 @@ async function draw(){
   const t=res.r.me.t;
   store.set(TOK,res.r.token);
   const t2=res.r.me.t2==null?1:res.r.me.t2;
-  {const steps=G*2+((t-cur+G)%G);for(let j=1;j<=steps;j++){const c=(cur+j)%G;hot(c);reel(c);if(j%2){cur2=cur2%5+1;eve(cur2)}beep(440+c*30,.05);await sleep(55+Math.pow(j/steps,3)*420)}}
-  $('dA').classList.add('land');beep(784,.2,.06);await sleep(450);
-  {const goal=t2===0?cur2:t2,steps=5+((goal-cur2+5)%5);for(let j=1;j<=steps;j++){cur2=cur2%5+1;eve(cur2);beep(520+cur2*30,.05);await sleep(60+Math.pow(j/steps,3)*420)}
-   if(t2===0){await sleep(250);eve(0)}}
+  // 兩個號碼同時、連續地減速（位置隨時間 ease-out，不會停了又跑）
+  {const S1=G*2+((t-cur+G)%G),goal2=t2===0?cur2:t2,S2=15+((goal2-cur2+5)%5),T1=2800,T2=3800;
+   const a0=cur,b0=cur2,ease=x=>1-Math.pow(1-x,2.2);let la=0,lb=0,doneA=false;const ts=performance.now();
+   await new Promise(ok=>{const f=now=>{const e=now-ts;
+     const na=Math.round(S1*ease(Math.min(1,e/T1))),nb=Math.round(S2*ease(Math.min(1,e/T2)));
+     if(na!==la){la=na;cur=(a0+na)%G;hot(cur);reel(cur);beep(440+cur*30,.05)}
+     if(nb!==lb){lb=nb;cur2=(b0-1+nb)%5+1;eve(cur2);if(e<T1)0;else beep(520+cur2*30,.05)}
+     if(!doneA&&e>=T1){doneA=true;$('dA').classList.add('land');beep(784,.2,.06)}
+     if(e<T2)requestAnimationFrame(f);else ok()};requestAnimationFrame(f)});
+   if(t2===0){eve(0)}}
   const R=$('reel');R.classList.remove('spin');R.classList.add('land');$('dB').classList.add('land');$('stS').textContent='就是這兩個座位！';setTimeout(()=>R.classList.remove('land'),1200);try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}
   await sleep(1600);$('stage').classList.remove('on');
   drawn.add(sel);if(!order.includes(sel))order=[...order,sel];justDrew=true;setMe(res.r.me);busy=false;
@@ -723,12 +732,12 @@ $('pinForm').addEventListener('submit',async e=>{
 $('hFull').onclick=openFull;
 // ----- 感謝輪播 -----
 const THX_Q=(QUESTIONS.find(q=>q.t.includes('感謝'))||{}).t;
-let thxList=[],thxI=0,thxTimer=0,thxPaused=false;
+let thxTitle='',thxList=[],thxI=0,thxTimer=0,thxPaused=false;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const thxCollect=list=>shuffle((list||[]).filter(x=>x.ans&&String(x.ans[THX_Q]||'').trim()).map(x=>({pid:x.pid,tx:String(x.ans[THX_Q]).trim()})));
 async function thxPull(){try{const r=await rpc('host',{pin});if(r.ok)applyHost(r.people)}catch(e){}return thxCollect(hostP)}
 async function thxOpen(){
-  $('thx').hidden=false;thxPaused=false;$('thxStage').innerHTML='';$('thxN').textContent='';
+  $('thx').hidden=false;thxPaused=false;thxTitle=document.title;document.title='想感謝的人';document.body.classList.add('thxOn');$('thxStage').innerHTML='';$('thxN').textContent='';
   try{const f=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();f&&f.catch(()=>{})}catch(e){}
   thxList=await thxPull();thxI=0;
   if(!thxList.length){$('thxStage').innerHTML='<div class="slide in"><div class="tx" style="font-size:clamp(22px,3vw,40px)">還沒有人填寫「想感謝的人」</div></div>';return}
@@ -750,7 +759,7 @@ async function thxNext(d){
   if(thxI<0)thxI=thxList.length-1;
   thxShow();
 }
-function thxClose(){clearTimeout(thxTimer);$('thx').hidden=true;$('thxStage').innerHTML='';if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+function thxClose(){clearTimeout(thxTimer);$('thx').hidden=true;document.title=thxTitle||document.title;document.body.classList.remove('thxOn');$('thxStage').innerHTML='';if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
 $('hThx').onclick=thxOpen;
 $('thxX').onclick=thxClose;
 addEventListener('keydown',e=>{if($('thx').hidden)return;
