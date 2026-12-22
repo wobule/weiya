@@ -479,8 +479,7 @@ function tableHTML(t,reveal,fresh,showWait,eve=false){
   const V=VIEW(eve),ids=memM(V.map,t),cap=V.caps[t];
   const empty=showWait&&!host?Math.max(0,cap-ids.length):0;
   const body=reveal&&(ids.length||(eve&&fixOf(t).length))?`<div class="seats">${ids.map((i,k)=>seatHTML(i,k,fresh,showWait)).join('')}${eve?fixHTML(t):''}${'<div class="seat wait"><span>？</span><small>尚未抽</small></div>'.repeat(empty)}</div>`:`<div class="veil" style="--n:${cap}">${cap} 個座位・揭曉前保密</div>`;
-  const dc={};ids.forEach(i=>{const d=DEP[i];if(d)dc[d]=(dc[d]||0)+1});
-  const bal=reveal&&host?`<div class="bal">${OFFS.map(o=>`${esc(o)} ${ids.filter(i=>P[i].off===o).length}`).join('　')}${Object.keys(dc).length?'・'+Object.entries(dc).map(([d,n])=>`${esc(d)}${n}`).join(' '):''}</div>`:'';
+  const bal=reveal&&host?`<div class="bal">${OFFS.map(o=>`${esc(o)} ${ids.filter(i=>P[i].off===o).length}`).join('　')}</div>`:'';
   return `<h3>${V.head(t)}</h3>${bal}${body}`;
 }
 function qHTML(){
