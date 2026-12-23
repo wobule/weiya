@@ -479,7 +479,7 @@ body.hosting main{padding-top:16px}
   <button id="hostBtn" type="button" aria-label="管理"></button>
 </div></footer>
 
-<dialog id="full"><div class="fullHead"><div><p style="margin:0;font-weight:700;font-size:18px">完整分桌名單</p><p class="note" style="margin:4px 0 0">虛線框是還沒抽的人。預覽用：若電腦正在投影，大家也會看到。關閉後，桌子仍維持原本的揭曉狀態。</p></div><div class="fullBtns"><button id="fCopy" type="button">複製</button><button id="fPrint" type="button">列印</button><button id="fClose" type="button" class="pri">關閉</button></div></div><div id="fullGrid"></div><div class="undo"><span class="note">有人抽錯名字？</span><select id="uSel" aria-label="選擇要撤銷的人"></select><button id="uGo" type="button">撤銷這個人的抽籤</button></div></dialog>
+<dialog id="full"><div class="fullHead"><div><p style="margin:0;font-weight:700;font-size:18px">完整分桌名單</p><p class="note" style="margin:4px 0 0">淡色是還沒抽的人，座位抽的時候才確定。預覽用：若電腦正在投影，大家也會看到。關閉後，桌子仍維持原本的揭曉狀態。</p></div><div class="fullBtns"><button id="fCopy" type="button">複製</button><button id="fPrint" type="button">列印</button><button id="fClose" type="button" class="pri">關閉</button></div></div><div id="fullGrid"></div><div class="undo"><span class="note">有人抽錯名字？</span><select id="uSel" aria-label="選擇要撤銷的人"></select><button id="uGo" type="button">撤銷這個人的抽籤</button></div></dialog>
 <dialog id="pin"><form method="dialog" id="pinForm">
   <p style="margin-top:0;font-weight:700;font-size:18px">主持人模式</p>
   <label for="pinIn">請輸入主持人密碼</label>
@@ -672,7 +672,7 @@ function renderTables(){
     if(box.dataset.sig!=='Q'){box.innerHTML=qHTML();box.dataset.sig='Q';bindQ()}
     syncQ();return;
   }
-  const html=bothHTML(false);
+  const html=bothHTML(true);
   if(box.dataset.sig!==html){box.innerHTML=html;box.dataset.sig=html}
 }
 function renderLive(){
@@ -685,7 +685,7 @@ function renderLive(){
 function renderConsole(){
   document.body.classList.toggle('done',!host&&!!me&&!busy);document.body.classList.toggle('hosting',host);
   $('console').hidden=host;$('hostBar').hidden=!host;
-  $('sub').textContent=host?'主持人模式：下午分組與晚上座位完整名單，請勿投影。':(me?'下午開會和晚上尾牙的座位都抽好了，先認識一下夥伴吧。':'');
+  $('sub').textContent=host?'主持人模式：淡色是還沒抽的人，座位抽的時候才確定。請勿投影。':(me?'下午開會和晚上尾牙的座位都抽好了，先認識一下夥伴吧。':'');
   $('hostBtn').hidden=host;
   if(host)return;
   const done=!!me;
@@ -864,7 +864,7 @@ function tick(){
   for(const p of parts){p.vy+=.3;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.w/5,p.w,p.w/2.5);cx.restore()}
   raf=parts.length?requestAnimationFrame(tick):(cx.clearRect(0,0,cv.width,cv.height),0);
 }
-function resultText(){return '【下午開會】\n'+DATA.caps.map((c,t)=>`${t+1} ${tname(t)}：${roster(mem(t)).map(x=>`${x.zh}（${x.off}）`).join('、')}`).join('\n')+'\n\n【晚上尾牙】\n'+CAP2.map((c,t)=>`${ename(t)}：${roster(memM(T2,t),fixOf(t)).map(x=>`${x.zh}（${x.off}）`).join('、')}`).join('\n')}
+function resultText(){return '【下午開會】\n'+DATA.caps.map((c,t)=>`${t+1} ${tname(t)}：${roster(mem(t)).map(x=>`${x.zh}（${x.off}${isDrawn(x.i)?'':'・未抽'}）`).join('、')}`).join('\n')+'\n\n【晚上尾牙】\n'+CAP2.map((c,t)=>`${ename(t)}：${roster(memM(T2,t),fixOf(t)).map(x=>`${x.zh}（${x.off}${x.i<0||isDrawn(x.i)?'':'・未抽'}）`).join('、')}`).join('\n')}
 
 $('q').addEventListener('input',()=>{if(sel!=null){sel=null;renderWho()}search()});
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=$('sug').querySelector('button');if(b)choose(b.dataset.i)}});
