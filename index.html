@@ -262,7 +262,9 @@ body.thxOn>header,body.thxOn>main,body.thxOn>footer{visibility:hidden}
 .slide.out{opacity:0;transform:translateY(-14px) scale(1.01);filter:blur(4px)}
 .slide .q{font-family:Georgia,'Times New Roman',serif;font-size:clamp(90px,11vw,170px);line-height:.9;height:.55em;opacity:.22}
 .slide .tx{font-size:clamp(28px,4.2vw,64px);font-weight:700;line-height:1.5;max-width:22em;text-wrap:balance}
-.slide .by{margin-top:5vh;font-size:clamp(16px,1.8vw,26px);opacity:.82;letter-spacing:.06em}
+.slide .by{margin-top:5vh;font-size:clamp(26px,3.2vw,54px);font-weight:600;line-height:1.35;letter-spacing:.04em}
+.slide .by::before{display:none!important}
+.slide .dp{margin-top:.25em;font-size:clamp(22px,2.5vw,42px);line-height:1.35;letter-spacing:.06em;opacity:.88}
 .slide .by::before{content:'';display:inline-block;width:2.4em;height:1px;background:currentColor;vertical-align:middle;margin-right:.8em;opacity:.6}
 .thx-foot #thxN{display:none}
 .thx-go{position:absolute;left:50%;bottom:9vh;transform:translateX(-50%);z-index:5;border:0;border-radius:999px;padding:16px 30px;font-size:20px;font-weight:700;color:#fff;background:#1f4e8c;box-shadow:0 8px 24px rgba(0,0,0,.18);cursor:pointer}
@@ -913,7 +915,7 @@ function thxShow(){
   const it=thxList[thxI],p=P[it.pid],st=$('thxStage');
   st.querySelectorAll('.slide').forEach(e=>{e.classList.remove('in');e.classList.add('out');setTimeout(()=>e.remove(),2800)});
   const d=document.createElement('div');d.className='slide';
-  d.innerHTML=`<div class="q">“</div><div class="tx">${esc(it.tx)}</div><div class="by">${esc(p.zh)}　${esc(p.en)}</div>`;
+  d.innerHTML=`<div class="q">“</div><div class="tx">${esc(it.tx)}</div><div class="by">${esc(p.zh)}　${esc(p.en)}</div>${DEP[it.pid]?`<div class="dp">${esc(DEP[it.pid])}</div>`:''}`;
   st.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('in')));
   $('thxN').textContent=`${thxI+1} / ${thxList.length}${thxPaused?'・暫停':''}`;
   clearTimeout(thxTimer);if(!thxPaused)thxTimer=setTimeout(()=>thxNext(1),9000);
