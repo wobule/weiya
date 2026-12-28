@@ -264,6 +264,7 @@ body.thxOn>header,body.thxOn>main,body.thxOn>footer{visibility:hidden}
 .slide .tx{font-size:clamp(28px,4.2vw,64px);font-weight:700;line-height:1.5;max-width:22em;text-wrap:balance}
 .slide .by{margin-top:5vh;font-size:clamp(26px,3.2vw,54px);font-weight:600;line-height:1.35;letter-spacing:.04em}
 .slide .by::before{display:none!important}
+@media(min-width:861px){.qpanel{display:flex;flex-direction:column;min-height:min(64vh,410px);padding:34px 44px}.qh h3{font-size:22px}.qh .note{font-size:16px}.qpanel #qs{flex:1;justify-content:center;margin:10px 0}.qpanel .qq{margin:auto 0}.qpanel .qt{font-size:clamp(24px,2.3vw,34px);line-height:1.5;margin-bottom:22px;word-break:keep-all;text-wrap:balance}.qi{font-size:22px!important;height:68px!important;padding:0 20px!important}}
 .slide .dp{margin-top:.25em;font-size:clamp(22px,2.5vw,42px);line-height:1.35;letter-spacing:.06em;opacity:.88}
 .slide .by::before{content:'';display:inline-block;width:2.4em;height:1px;background:currentColor;vertical-align:middle;margin-right:.8em;opacity:.6}
 .thx-foot #thxN{display:none}
@@ -540,9 +541,6 @@ async function rpc(fn,body={}){
 
 // ===== 抽籤前的問題（之後換成正式題目） =====
 const QUESTIONS=[
-  {t:'（範例題）今年最難忘的一件事是什麼？',type:'text',ph:'一句話就好'},
-  {t:'（範例題）尾牙你最期待哪個環節？',type:'choice',opts:['美食','抽獎','表演','認識其他同事']},
-  {t:'（範例題）用一個詞形容 2026 年的自己',type:'text',ph:'例如：充實'},
   {t:'這一年走下來，總有人拉了你一把。想在尾牙上跟他說聲謝謝嗎？',thx:true,type:'text',ph:'寫下名字，也可以說說為什麼'}
 ];
 let ans={};
@@ -627,8 +625,8 @@ function tableHTML(t,reveal,fresh,showWait,eve=false){
   return `<h3>${V.head(t)}</h3>${bal}${body}`;
 }
 function qHTML(){
-  return `<article class="qpanel"><div class="qh"><h3>抽籤前，先回答幾個小問題</h3><p class="note" id="qHint"></p></div>
-<fieldset id="qs">${QUESTIONS.map((q,k)=>`<div class="qq"><div class="qt"><span class="qn">${k+1}</span>${esc(q.t)}</div>${q.type==='choice'
+  return `<article class="qpanel"><div class="qh"><h3>抽籤前，先回答一個小問題</h3><p class="note" id="qHint"></p></div>
+<fieldset id="qs">${QUESTIONS.map((q,k)=>`<div class="qq"><div class="qt">${esc(q.t)}</div>${q.type==='choice'
   ?`<div class="qo">${q.opts.map(o=>`<label><input type="radio" name="q${k}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')}</div>`
   :`<span class="iw"><input type="text" class="qi" data-k="${k}" maxlength="60" placeholder="${esc(q.ph||'')}"></span>`}</div>`).join('')}</fieldset>
 <div class="qf"><span class="note" id="qFoot"></span><button id="go2" type="button" class="go2">抽 籤</button></div></article>`;
@@ -642,8 +640,8 @@ function syncQ(){
   const ok=sel!=null&&!isDrawn(sel);
   f.disabled=busy;
   const n=QUESTIONS.filter((q,k)=>(ans[k]||'').trim()).length,all=answered();
-  const need=[];if(!ok)need.push('在左邊點選你的名字');if(!all)need.push(`回答完所有問題（已答 ${n} / ${QUESTIONS.length}）`);
-  $('qHint').textContent=busy?'抽籤中…':need.length?`請${need.join('，並')}，就能抽籤。`:'都準備好了，可以按「抽籤」了！';
+  const need=[];if(!ok)need.push('先點選你的名字');if(!all)need.push('回答下面的問題');
+  $('qHint').textContent=busy?'抽籤中…':need.length?`請${need.join('，再')}，就能抽籤。`:'都準備好了，可以按「抽籤」了！';
   $('go2').disabled=!ok||busy||!answered();
   $('qFoot').textContent=ok&&!busy&&answered()?'準備好了嗎？':'';
 }
