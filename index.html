@@ -264,7 +264,10 @@ body.thxOn>header,body.thxOn>main,body.thxOn>footer{visibility:hidden}
 .slide .tx{font-size:clamp(28px,4.2vw,64px);font-weight:700;line-height:1.5;max-width:22em;text-wrap:balance}
 .slide .by{margin-top:5vh;font-size:clamp(26px,3.2vw,54px);font-weight:600;line-height:1.35;letter-spacing:.04em}
 .slide .by::before{display:none!important}
-@media(min-width:861px){.qpanel{display:flex;flex-direction:column;min-height:min(64vh,410px);padding:34px 44px}.qh h3{font-size:22px}.qh .note{font-size:16px}.qpanel #qs{flex:1;justify-content:center;margin:10px 0}.qpanel .qq{margin:auto 0}.qpanel .qt{font-size:clamp(24px,2.3vw,34px);line-height:1.5;margin-bottom:22px;word-break:keep-all;text-wrap:balance}.qi{font-size:22px!important;height:68px!important;padding:0 20px!important}}
+@media(min-width:861px){.qpanel{display:flex;flex-direction:column;padding:26px 34px}.qpanel #qs{flex:1;justify-content:center;margin:10px 0}.qpanel .qq{margin:auto 0}.qpanel .qt{font-size:clamp(24px,2.3vw,34px);line-height:1.5;margin-bottom:22px;word-break:keep-all;text-wrap:balance}.qi{font-size:16px}}
+.ask{color:#3d2430;line-height:1.55;margin-bottom:14px}.ask p{margin:0}.ask .a1{font-weight:700}.ask .a2{margin-top:6px}.ask ul{list-style:none;margin:4px 0 10px;padding:0;display:grid;gap:2px}.ask li{padding-left:1.1em;position:relative}.ask li::before{content:'';position:absolute;left:.2em;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--navy2)}
+@media(min-width:861px){.ask .a1{font-size:18px}.ask .a2,.ask li,.ask .a3{font-size:16px}.ask ul{grid-template-columns:max-content max-content;column-gap:56px}}
+textarea.qi{display:block;box-sizing:border-box;resize:none;line-height:1.5}
 .slide .dp{margin-top:.25em;font-size:clamp(22px,2.5vw,42px);line-height:1.35;letter-spacing:.06em;opacity:.88}
 .slide .by::before{content:'';display:inline-block;width:2.4em;height:1px;background:currentColor;vertical-align:middle;margin-right:.8em;opacity:.6}
 .thx-foot #thxN{display:none}
@@ -468,7 +471,7 @@ body.hosting main{padding-top:16px}
     <div class="bar"><div class="live" aria-live="polite"><span class="lbl">抽籤進度</span><b class="num" id="liveN">0 / 56</b><div class="track"><i id="liveBar"></i></div><span class="note" id="liveRecent">連線中…</span></div></div>
     <div id="tables"></div>
     <div class="host" id="hostBar" hidden>
-      <button id="hThx" type="button" class="thxBtn">播放感謝輪播</button>
+      <button id="hThx" type="button" class="thxBtn">播放留言輪播</button>
       <button id="hFull" type="button">預覽完整名單</button>
       <button id="hReset" type="button" class="danger">重置全部抽籤</button>
       <button id="hExit" type="button">離開主持人模式</button>
@@ -489,7 +492,7 @@ body.hosting main{padding-top:16px}
   <input id="pinIn" inputmode="numeric" autocomplete="off" maxlength="12">
   <div class="row"><button type="button" id="pinNo">取消</button><button type="submit" class="pri">進入</button></div>
 </form></dialog>
-<div id="thx" class="thx" hidden><div class="thx-bg"><i></i><i></i><i></i></div><div class="thx-top">2026 尾牙・我想感謝的…</div><div class="thx-stage" id="thxStage"></div><div class="thx-foot"><span id="thxN"></span></div><button id="thxX" class="thx-x" type="button" aria-label="結束輪播">✕</button></div>
+<div id="thx" class="thx" hidden><div class="thx-bg"><i></i><i></i><i></i></div><div class="thx-top">2026 尾牙・想分享的一段話</div><div class="thx-stage" id="thxStage"></div><div class="thx-foot"><span id="thxN"></span></div><button id="thxX" class="thx-x" type="button" aria-label="結束輪播">✕</button></div>
 
 <canvas id="fx"></canvas>
 <div id="toast" role="status"></div>
@@ -541,7 +544,8 @@ async function rpc(fn,body={}){
 
 // ===== 抽籤前的問題（之後換成正式題目） =====
 const QUESTIONS=[
-  {t:'這一年走下來，總有人拉了你一把。想在尾牙上跟他說聲謝謝嗎？',thx:true,type:'text',ph:'寫下名字，也可以說說為什麼'}
+  {t:'想分享的一段話',thx:true,type:'text',ph:'寫下想分享的一段話（100 字以內）',
+   html:'<div class="ask"><p class="a1">邀請大家留下想分享的一段話，內容不限，</p><p class="a2">例如：</p><ul><li>今年最感謝的一件事</li><li>明年最想完成的目標</li><li>想對同事說的一句話</li><li>給自己或大家的新年期許</li></ul><p class="a3">留言將於尾牙晚宴用餐期間投影輪播，讓大家透過這些分享，更認識彼此！</p></div>'}
 ];
 let ans={};
 const answered=()=>QUESTIONS.every((q,k)=>(ans[k]||'').trim());
@@ -625,10 +629,10 @@ function tableHTML(t,reveal,fresh,showWait,eve=false){
   return `<h3>${V.head(t)}</h3>${bal}${body}`;
 }
 function qHTML(){
-  return `<article class="qpanel"><div class="qh"><h3>抽籤前，先回答一個小問題</h3><p class="note" id="qHint"></p></div>
-<fieldset id="qs">${QUESTIONS.map((q,k)=>`<div class="qq"><div class="qt">${esc(q.t)}</div>${q.type==='choice'
+  return `<article class="qpanel"><div class="qh"><h3>抽籤前，先留一段話</h3><p class="note" id="qHint"></p></div>
+<fieldset id="qs">${QUESTIONS.map((q,k)=>`<div class="qq">${q.html||`<div class="qt">${esc(q.t)}</div>`}${q.type==='choice'
   ?`<div class="qo">${q.opts.map(o=>`<label><input type="radio" name="q${k}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')}</div>`
-  :`<span class="iw"><input type="text" class="qi" data-k="${k}" maxlength="60" placeholder="${esc(q.ph||'')}"></span>`}</div>`).join('')}</fieldset>
+  :`<span class="iw"><textarea class="qi" data-k="${k}" maxlength="100" rows="3" aria-label="${esc(q.t)}" placeholder="${esc(q.ph||'')}"></textarea></span>`}</div>`).join('')}</fieldset>
 <div class="qf"><span class="note" id="qFoot"></span><button id="go2" type="button" class="go2">抽 籤</button></div></article>`;
 }
 function bindQ(){
@@ -640,7 +644,7 @@ function syncQ(){
   const ok=sel!=null&&!isDrawn(sel);
   f.disabled=busy;
   const n=QUESTIONS.filter((q,k)=>(ans[k]||'').trim()).length,all=answered();
-  const need=[];if(!ok)need.push('先點選你的名字');if(!all)need.push('回答下面的問題');
+  const need=[];if(!ok)need.push('先點選你的名字');if(!all)need.push('留下一段話');
   $('qHint').textContent=busy?'抽籤中…':need.length?`請${need.join('，再')}，就能抽籤。`:'都準備好了，可以按「抽籤」了！';
   $('go2').disabled=!ok||busy||!answered();
   $('qFoot').textContent=ok&&!busy&&answered()?'準備好了嗎？':'';
@@ -784,7 +788,7 @@ function search(){
   const h=hits.length?hits.map(i=>`<button type="button" data-i="${i}"><span><b>${esc(P[i].zh)}</b> ${esc(P[i].en)}</span><span class="tag ${isDrawn(i)?'done':'t'+offIdx(P[i].off)}">${isDrawn(i)?'已抽':esc(P[i].off)}</span></button>`).join(''):'<span class="hint">找不到這個名字，試試看中文全名或英文名</span>';
   if($('sug').innerHTML!==h)$('sug').innerHTML=h;
 }
-function choose(i){sel=+i;$('sug').innerHTML='';$('q').value=P[sel].zh;renderWho();setTimeout(()=>{const f=[...document.querySelectorAll('#qs input[type=text]')].find(x=>!x.value.trim());if(f&&!matchMedia('(max-width:860px)').matches)f.focus()},0)}
+function choose(i){sel=+i;$('sug').innerHTML='';$('q').value=P[sel].zh;renderWho();setTimeout(()=>{const f=[...document.querySelectorAll('#qs textarea')].find(x=>!x.value.trim());if(f&&!matchMedia('(max-width:860px)').matches)f.focus()},0)}
 
 // ----- host -----
 function applyHost(list){
@@ -902,11 +906,11 @@ const thxPick=a=>{if(!a)return'';const k=a[THX_Q]!=null?THX_Q:Object.keys(a).fin
 const thxCollect=list=>shuffle((list||[]).map(x=>({pid:x.pid,tx:thxPick(x.ans)})).filter(x=>x.tx));
 async function thxPull(){try{const r=await rpc('host',{pin});if(r.ok)applyHost(r.people)}catch(e){}return thxCollect(hostP)}
 async function thxOpen(){
-  $('thx').hidden=false;thxPaused=false;thxTitle=document.title;document.title='我想感謝的…';document.body.classList.add('thxOn');$('thxStage').innerHTML='';$('thxN').textContent='';
+  $('thx').hidden=false;thxPaused=false;thxTitle=document.title;document.title='想分享的一段話';document.body.classList.add('thxOn');$('thxStage').innerHTML='';$('thxN').textContent='';
   bgmStart();
   try{const f=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();f&&f.catch(()=>{})}catch(e){}
   thxList=await thxPull();thxI=0;
-  if(!thxList.length){$('thxStage').innerHTML='<div class="slide in"><div class="tx" style="font-size:clamp(22px,3vw,40px)">還沒有人填寫「想感謝的人」</div></div>';return}
+  if(!thxList.length){$('thxStage').innerHTML='<div class="slide in"><div class="tx" style="font-size:clamp(22px,3vw,40px)">還沒有人留言</div></div>';return}
   thxShow();
 }
 function thxShow(){
@@ -914,7 +918,9 @@ function thxShow(){
   st.querySelectorAll('.slide').forEach(e=>{e.classList.remove('in');e.classList.add('out');setTimeout(()=>e.remove(),2800)});
   const d=document.createElement('div');d.className='slide';
   d.innerHTML=`<div class="q">“</div><div class="tx">${esc(it.tx)}</div><div class="by">${esc(p.zh)}　${esc(p.en)}</div>${DEP[it.pid]?`<div class="dp">${esc(DEP[it.pid])}</div>`:''}`;
-  st.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('in')));
+  st.appendChild(d);
+  {const x=d.querySelector('.tx');let f=parseFloat(getComputedStyle(x).fontSize);while(f>22&&d.lastElementChild.offsetTop+d.lastElementChild.offsetHeight-d.firstElementChild.offsetTop>st.clientHeight-24){f-=2;x.style.fontSize=f+'px'}}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('in')));
   $('thxN').textContent=`${thxI+1} / ${thxList.length}${thxPaused?'・暫停':''}`;
   clearTimeout(thxTimer);if(!thxPaused)thxTimer=setTimeout(()=>thxNext(1),9000);
 }
@@ -965,7 +971,7 @@ addEventListener('claude:export',e=>e.detail.setRows('#tables',host?P.map((p,i)=
 if(host){try{shown=new Set(JSON.parse(ss.get('fg-shown')||'[]'))}catch(x){}}
 render();
 refresh();
-if(THX_WIN){if(host){thxOpen();setTimeout(thxNeedTap,600)}else document.body.innerHTML='<p style="padding:40px;font-size:20px">請從主持人畫面按「播放感謝輪播」開啟。</p>'}
+if(THX_WIN){if(host){thxOpen();setTimeout(thxNeedTap,600)}else document.body.innerHTML='<p style="padding:40px;font-size:20px">請從主持人畫面按「播放留言輪播」開啟。</p>'}
 setInterval(()=>{if(!document.hidden)refresh()},4000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 }
