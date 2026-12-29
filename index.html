@@ -455,10 +455,10 @@ body.hosting main{padding-top:16px}
 <main class="band"><div class="wrap">
 <div class="grid">
   <section class="console" aria-label="抽籤台" id="console">
-    <h2 id="cTitle">抽出你的桌次</h2>
+    <h2 id="cTitle">抽出您的桌次</h2>
     <div id="form">
-      <label for="q">你的中文或英文名字</label>
-      <span class="iw"><input id="q" type="search" autocomplete="off" placeholder="例如：王宜珍 或 Isabella"></span>
+      <label for="q">您的中文或英文名字</label>
+      <span class="iw"><input id="q" type="search" autocomplete="off"></span>
       <div id="sug"></div>
     </div>
     <div class="who" id="who"><span class="hint">輸入名字後，從清單點選自己</span></div>
@@ -573,7 +573,7 @@ function planSVG(mt){
     const chairs=[-28,-4,20].map(cy=>ch(-49,cy-9,20,18)+ch(29,cy-9,20,18)).join('')+ch(-23,48,19,20)+ch(4,48,19,20);
     return `<g class="pt${on?' on':''}" transform="translate(${x} ${y}) rotate(${a})"><g class="ch">${chairs}</g><rect class="tt" x="-26" y="-42" width="52" height="84" rx="2"/><line class="tl" x1="0" y1="-42" x2="0" y2="42"/></g><g class="pn${on?' on':''}" transform="translate(${x} ${y})"><circle r="${on?17:14}"/><text y="${on?6:5}">${k+1}</text></g>`};
   const bars=[0,1].map(b=>`<rect class="bar" x="440" y="${95+b*76}" width="40" height="76"/>`+[0,1,2].map(c=>ch(483,103+b*76+c*22,16,18)).join('')).join('');
-  return `<svg viewBox="0 0 530 820" class="plansvg" role="img" aria-label="場地座位圖，你在第 ${mt+1} 桌">
+  return `<svg viewBox="0 0 530 820" class="plansvg" role="img" aria-label="場地座位圖，您在第 ${mt+1} 桌">
 <path class="floor" d="M25 42 H430 V62 H502 V788 H25 V622 H66 V545 H25 V412 H66 V366 H25 V265 H66 V188 H25 Z"/><path class="wall" d="M190 42 H25 V188 H66 V265 H25 V366 H66 V412 H25 V545 H66 V622 H25 V788 H306 M402 788 H502 V62 H430 V42 H332"/>
 <rect class="blk" x="502" y="370" width="10" height="72"/>
 <text class="lb" x="261" y="20">120"</text><rect class="scr" x="192" y="28" width="138" height="14"/><rect x="200" y="32" width="122" height="5" fill="#fff"/><text class="lb" x="261" y="62">16:9</text>
@@ -592,7 +592,7 @@ function planEveSVG(mt){
   const rt=k=>{const [x,y]=SPOTS2[k],on=k===mt;
     const chairs=Array.from({length:10},(_,j)=>{const a=j*36+18;return `<rect x="-8" y="-63" width="16" height="15" rx="4" transform="rotate(${a})"/>`}).join('');
     return `<g class="pt${on?' on':''}" transform="translate(${x} ${y})"><g class="ch">${chairs}</g><circle class="tt" r="42"/></g><g class="pn${on?' on':''}" transform="translate(${x} ${y})"><circle r="${on?19:15}"/><text y="${on?6:5}"${k===0?' style="font-size:'+(on?16:13)+'px"':''}>${k===0?'主桌':k}</text></g>`};
-  return `<svg viewBox="0 0 530 820" class="plansvg" role="img" aria-label="晚上尾牙座位圖，你在${ename(mt)}">
+  return `<svg viewBox="0 0 530 820" class="plansvg" role="img" aria-label="晚上尾牙座位圖，您在${ename(mt)}">
 <defs><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#fff"/><line x1="0" y1="0" x2="0" y2="10" stroke="#c9d1d9" stroke-width="2"/></pattern></defs>
 <path class="floor" d="M502 42 H97 V62 H25 V788 H502 V622 H461 V545 H502 V412 H461 V366 H502 V265 H461 V188 H502 Z"/><path class="wall" d="M190 788 H25 V62 H97 V42 H502 V188 H461 V265 H502 V366 H461 V412 H502 V545 H461 V622 H502 V788 H286"/>
 <rect class="blk" x="15" y="370" width="10" height="72"/>
@@ -608,7 +608,7 @@ function soloHTML(t,fresh){
   const m=P[me.pid],t2=me.t2==null?1:me.t2;
   const sec=(title,map,tt,cap,ccv,cls,fx=0)=>{
     const ids=memM(map,tt),n=ids.length+fx,mates=ids.filter(i=>i!==me.pid);
-    const seat=(i,k)=>`<div class="seat t${offIdx(P[i].off)}${i===me.pid?' me':''}${fresh?' new':''}" style="animation-delay:${fresh?k*60:0}ms"><span>${esc(P[i].zh)}${i===me.pid?'<em>你</em>':''}</span><small>${esc(P[i].en)}</small></div>`;
+    const seat=(i,k)=>`<div class="seat t${offIdx(P[i].off)}${i===me.pid?' me':''}${fresh?' new':''}" style="animation-delay:${fresh?k*60:0}ms"><span>${esc(P[i].zh)}${i===me.pid?'<em>您</em>':''}</span><small>${esc(P[i].en)}</small></div>`;
     const seats=seat(me.pid,0)+roster(mates,fx?fixOf(t2):[]).map((x,k)=>x.i<0?fixHTML(x):seat(x.i,k+1)).join('')+'<div class="seat wait"><span>？</span><small>尚未抽</small></div>'.repeat(Math.max(0,cap-n));
     const dots=Array.from({length:cap},(_,k)=>`<i class="${k<n?'on':''}"></i>`).join('');
     return `<div class="sec ${cls}" style="${ccv}"><div class="sh"><h3>${title}</h3><div class="hc"><div class="dots">${dots}</div><span>已抽 ${n} / ${cap} 人</span></div></div><div class="seats">${seats}</div></div>`;
@@ -644,7 +644,7 @@ function syncQ(){
   const ok=sel!=null&&!isDrawn(sel);
   f.disabled=busy;
   const n=QUESTIONS.filter((q,k)=>(ans[k]||'').trim()).length,all=answered();
-  const need=[];if(!ok)need.push('先點選你的名字');if(!all)need.push('留下一段話');
+  const need=[];if(!ok)need.push('先點選您的名字');if(!all)need.push('留下一段話');
   $('qHint').textContent=busy?'抽籤中…':need.length?`請${need.join('，再')}，就能抽籤。`:'都準備好了，可以按「抽籤」了！';
   $('go2').disabled=!ok||busy||!answered();
   $('qFoot').textContent=ok&&!busy&&answered()?'準備好了嗎？':'';
@@ -696,7 +696,7 @@ function renderConsole(){
   $('q').disabled=done||busy;
   if(done){$('q').value=P[me.pid].zh;$('sug').innerHTML='';$('go').disabled=true;$('go').textContent='抽籤完成';$('who').innerHTML=`<div class="zh">${esc(P[me.pid].zh)}</div><div class="en">${esc(P[me.pid].en)} <span class="tag t${offIdx(P[me.pid].off)}">${esc(P[me.pid].off)}</span></div>`}
   else $('go').textContent='抽 籤';
-  $('cTitle').textContent=done?'你的桌次':'抽出你的桌次';
+  $('cTitle').textContent=done?'您的桌次':'抽出您的桌次';
   $('rule').textContent=done?(justDrew?'抽籤完成！同桌的人抽完後，名字會即時出現。':'您已經抽過了。'):'每人只能抽一次，請抽自己的名字。';
   if(done&&!busy)reel(me.t,me.pid);
   if(!done)renderWho();
